@@ -86,3 +86,65 @@ Antes de que me des o intentes hacer una serie de pasos, lo que quiero saber es 
 
 Si configuramos las tools para que entres y hagas cambios autonomos lo mejor que te sea posible, incluyendo validaciones de autenticacion, etc. Entonces si conjuntamente me dices que necesitamos para que Google Maps me libere la visibilidad de la tienda.
 
+## Corrección del pin
+
+| Punto | Coordenadas | Nota |
+|---|---|---|
+| "Nacional 14" según Google | `19.6185727, -100.2860962` | Incorrecto: queda del mismo lado de la calle que Nacional 17, unos 30 m al suroeste |
+| Nacional 17 (casa) | `19.6188009, -100.2859248` | Correcto |
+| **Tienda (real)** | **`19.618693, -100.285778`** | Frente al Hotel Juárez, del lado oriente de la calle Nacional. Tomada con pulsación larga en vista satélite |
+
+## Estado (14 dic 2026)
+
+- El perfil **ya existe** y está en la cuenta `fernando.rozepeda@gmail.com`: "Novedades Zepeda", Calle Nacional 14-A.
+  - ID del perfil: `17096604980002055050`
+  - Código de tienda: `09043755568694161035`
+- Estado: *"Google is processing your verification. It may take up to five days"* y *Not publicly visible*. Lleva así unos 2 años.
+- Google se contradice: el formulario de soporte lo marca como "Sin verificar" y la herramienta de estado como "Verificado".
+- **No crear otro perfil ni otro correo**: un perfil duplicado empeora el caso.
+
+### Acciones hechas
+
+| Fecha | Acción | Seguimiento |
+|---|---|---|
+| 14 dic 2026 | Pregunta en el foro de la Comunidad de Perfil de Empresa | https://support.google.com/business/thread/481426712 (llega aviso por correo cuando alguien responde) |
+| 14 dic 2026 | Corrección en Maps de "Nacional 14": pin del lado oriente, CP 61410, ciudad Mineral de Angangueo | Google avisa por correo cuando la revisa. Se ve en Maps → Tus contribuciones → Ediciones |
+
+### 14-A y 14-B
+
+- La corrección en Maps mueve el punto de la dirección base "Nacional 14" (dónde está el edificio). Si ese punto queda bien, sirve igual para 14-A que para 14-B.
+- Cada perfil de negocio tiene su propio pin y su propio número interior. Un futuro local 14-B necesitaría solo su propio perfil.
+- Google no "aparta" direcciones: que haya varios negocios con la misma dirección es normal.
+- Riesgo de "14-A": el recibo de luz dice "Nacional 14". Si se presentan documentos, **la dirección de la ficha debe coincidir con ellos**.
+
+## Plan B: soporte con documentos
+
+Usar este plan si el foro y la corrección en Maps no destraban el perfil y se consiguen los documentos.
+
+1. **Igualar la ficha con los documentos antes de enviar nada.** Si el recibo o la licencia dicen "Nacional 14", cambiar la ficha de "14-A" a "14". El nombre también debe coincidir con el documento o con el letrero.
+2. **Ruta del formulario que revisa una persona.** Las opciones "no verificado" o "verificación en revisión" solo regresan a la herramienta automática; esta es la que llega a una persona:
+   `support.google.com/business/gethelp` → empresa **Novedades Zepeda** → descripción libre → categoría **Otros** → *Siguiente paso* (dos veces) → **Correo electrónico** → problema: **"Necesito asistencia en relación con otro problema"**.
+3. **Campos del formulario:**
+   - Nombre: Gabriel Fernando Rosas
+   - Relación con la empresa: administrador (hijo de la dueña)
+   - Correo: fernando.rozepeda@gmail.com
+   - Teléfono: el de la tienda (requerido)
+   - Nombre de la empresa: Novedades Zepeda
+   - Dirección: la misma de los documentos
+   - ID del perfil: `17096604980002055050`
+   - URL de Maps: la del perfil, cuando sea visible. Si no, `https://www.google.com/maps?q=19.618693,-100.285778`
+   - IDs de casos relacionados: mencionar el hilo 481426712 del foro
+4. **Descripción, lista para pegar:**
+
+   > Nuestro Perfil de Negocio (ID 17096604980002055050), una tienda de ropa con más de 25 años en Mineral de Angangueo, Michoacán, muestra "Google is processing your verification" desde hace alrededor de 2 años y no es visible públicamente. El formulario de soporte lo marca como "Sin verificar" y la herramienta de estado como "Verificado". La ubicación exacta del local es 19.618693, -100.285778, del lado oriente de la calle Nacional, frente al Hotel Juárez. Adjuntamos documentos con el nombre y la dirección del negocio. Solicitamos revisar manualmente la verificación; también podemos hacer una verificación por video desde el local. Caso relacionado en la comunidad: hilo 481426712.
+
+5. **Documentos (obligatorios, mínimo 2):**
+   - Licencia o registro del negocio con nombre y dirección: licencia municipal de funcionamiento, constancia de situación fiscal (SAT) o similar.
+   - Recibo de un servicio (luz, agua, teléfono o internet) con la misma dirección.
+   - Complemento útil: fotos del letrero y de la fachada mostrando el número.
+
+## Pendiente
+
+- Registrar el billar de Arcelia (esquina del callejón) cuando el pin de la tienda ya esté resuelto.
+- Diseñar automatizaciones agénticas en el navegador que funcionen aunque el navegador esté cerrado.
+
