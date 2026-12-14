@@ -35,14 +35,14 @@ url: https://www.google.com/maps/place/Nacional+14,+Centro,+61410+Centro,+Mich./
 <br>
 
 <p align="center">
-  <img src="des_minkowski.png" alt="Descripción" width="450">
+  <img src="images/nacional_17.png" alt="Descripción" width="450">
 </p>
 
 <br>
 
 La imagen y la ubicación que Google esta asignando, no corresponde con la real.
 
-## Nacional 17, col. Centro. Mineral de Angangueo
+### Nacional 17, col. Centro. Mineral de Angangueo
 
 En frente de `Nacional 14` esta el domicilio Nacional 17, col Centro, 61410. Este es el domiciliio particular de Maria Arcelia Zepeda dueña de la boutique de ropa, lo comparto por que, ademas de referencia, se nota que varioa locales han logrado con éxito la ubicación de sus negocios en Google Maps.
 
@@ -51,7 +51,7 @@ url: https://www.google.com/maps/place/Nacional+17,+1ra+de+Ju%C3%A1rez,+61410+Mi
 <br>
 
 <p align="center">
-  <img src="nacional_17.png" alt="Descripción" width="450">
+  <img src="images/nacional_14.png" alt="Descripción" width="450">
 </p>
 
 <br>
@@ -61,7 +61,7 @@ En la imagen anterior el punto rojo que indica mi ubicación en tiempo real, es 
 <br>
 
 <p align="center">
-  <img src="satelitas.png" alt="Descripción" width="450">
+  <img src="images/satelital.png" alt="Descripción" width="450">
 </p>
 
 <br>
@@ -73,14 +73,16 @@ Por último te comparto la fachada de la tienda tal como la da Google Maps
 <br>
 
 <p align="center">
-  <img src="fachada_tienda.png" alt="Descripción" width="450">
+  <img src="images/fachada_tienda.png" alt="Descripción" width="450">
 </p>
 
 <br>
 
+**Nota**: Los domicilios Nacional 17, Nacional 14, los tomo del recibo de luz se considera un documento oficial. Desconzco los criterios de Google para asignar direcciones.
 
-### Como aparece el domiciliio de la tienda en Maps
+## Solicitud intermedia para el tarjet
 
+Antes de que me des o intentes hacer una serie de pasos, lo que quiero saber es que necesitas para usar el navegador con mis cuentas de manera libre y responsable. Mi experiencia me dice que usas Chrome, pero no es mi navegador predeterminado y si te asigno esta tarea o la que sea no quiero que tengas resctricciones de acceso, si tuvieras que hacer tareas programadas agenticas en el browser y tuvieras el navegador cerrado, no debe ser un stopper para que las realices.
 
-
+Si configuramos las tools para que entres y hagas cambios autonomos lo mejor que te sea posible, incluyendo validaciones de autenticacion, etc. Entonces si conjuntamente me dices que necesitamos para que Google Maps me libere la visibilidad de la tienda.
 
