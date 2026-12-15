@@ -86,6 +86,14 @@ Antes de que me des o intentes hacer una serie de pasos, lo que quiero saber es 
 
 Si configuramos las tools para que entres y hagas cambios autonomos lo mejor que te sea posible, incluyendo validaciones de autenticacion, etc. Entonces si conjuntamente me dices que necesitamos para que Google Maps me libere la visibilidad de la tienda.
 
+## Conexión del navegador
+
+- **Paso crítico:** abrir Claude Code en la terminal con `claude --chrome`. Para seguir una conversación anterior: `claude --chrome --resume` y elegir la conversación.
+- `--chrome` vincula la extensión Claude in Chrome. Sin esa opción no hay acceso al navegador, aunque las cuentas estén abiertas en Chrome.
+- Si la sesión ya se abrió sin `--chrome`, se puede intentar `/chrome` dentro de la sesión. Lo que funcionó de forma confiable fue reiniciar con la opción.
+- Requisitos: Chrome abierto y la extensión iniciada con la misma cuenta de Claude.
+- Probado el 15 dic 2026: entró a la bandeja de `fernando.rozepeda@gmail.com`.
+
 ## Corrección del pin
 
 | Punto | Coordenadas | Nota |
