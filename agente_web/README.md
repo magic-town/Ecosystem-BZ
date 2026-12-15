@@ -109,6 +109,7 @@ Si configuramos las tools para que entres y hagas cambios autonomos lo mejor que
 |---|---|---|
 | 14 dic 2026 | Pregunta en el foro de la Comunidad de Perfil de Empresa | https://support.google.com/business/thread/481426712 (llega aviso por correo cuando alguien responde) |
 | 14 dic 2026 | Corrección en Maps de "Nacional 14": pin del lado oriente, CP 61410, ciudad Mineral de Angangueo | Google avisa por correo cuando la revisa. Se ve en Maps → Tus contribuciones → Ediciones |
+| 15 dic 2026 | Respuesta en el foro de Anabel LMM (Diamond Product Expert): sin otro método de verificación, la única vía es el formulario de soporte (motivo "otro" o "no hay más métodos de verificación"). Hay que **responder al primer correo automático del ticket** para que lo atienda un técnico. Contestamos en el hilo que abriremos la solicitud con documentos | Siguiente paso: Plan B |
 
 ### 14-A y 14-B
 
