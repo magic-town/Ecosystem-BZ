@@ -1,0 +1,107 @@
+INSUMOS PARA EL FORMULARIO DE SOPORTE DE GOOGLE (PERFIL DE EMPRESA)
+====================================================================
+Negocio: Novedades Zepeda (Boutique Zepeda), Mineral de Angangueo, Mich.
+ID del perfil: 17096604980002055050
+Actualizado: 15 dic 2026
+
+
+1. LIGAS
+--------
+- Formulario de soporte (lo llena Claude en Chrome):
+  https://support.google.com/business/gethelp
+- Hilo del foro (respuesta de Anabel LMM, Diamond Product Expert):
+  https://support.google.com/business/thread/481426712
+- Requisitos de Google para negocios aptos (leer antes de enviar):
+  https://support.google.com/business/answer/3038177?hl=es
+- Constancia de situación fiscal (SAT). La descarga Arcelia con su RFC
+  y contraseña o e.firma; es gratis:
+  https://www.sat.gob.mx/portal/public/tramites/constancia-de-situacion-fiscal
+- Ubicación exacta del local en Maps (para el campo "URL de Maps"):
+  https://www.google.com/maps?q=19.618693,-100.285778
+
+
+2. DOCUMENTOS (mínimo 2; mientras más, mejor)
+----------------------------------------------
+[ ] Recibo de luz CFE: el más reciente, completo (todas las hojas),
+    legible, sin recortes. Que se vean nombre, dirección y fecha.
+[ ] Constancia de situación fiscal del SAT, si la tienda tiene RFC.
+    Debe mostrar el domicilio fiscal; ideal si es el del local.
+[ ] Licencia municipal de funcionamiento o permiso del ayuntamiento
+    (si se consigue).
+[ ] Ticket, nota o factura de la tienda con nombre y dirección.
+[ ] Opcional: tarjeta de presentación, bolsa o etiqueta con la marca.
+
+Si solo hay recibo de luz: reforzar con las fotos del punto 3.
+
+
+3. FOTOS DEL LOCAL
+------------------
+[ ] Letrero con el nombre del negocio, de frente y legible.
+[ ] Fachada completa donde se vea el número (14 / 14-A).
+[ ] Fachada desde la calle con una referencia visible
+    (Hotel Juárez enfrente / calle Nacional).
+[ ] Interior con la mercancía exhibida.
+[ ] Mostrador o caja (si hay terminal de pago, que se vea).
+[ ] Horario de atención visible (si hay letrero de horario).
+[ ] Opcional: foto con la tienda abierta y atendiendo.
+
+Recomendaciones:
+- Luz de día, sin filtros ni ediciones, sin capturas de pantalla.
+- Tomadas con el teléfono en el local (la ubicación GPS en la foto ayuda).
+- Formato JPG o PDF; nombres claros, por ejemplo:
+  01_letrero.jpg, 02_fachada_numero.jpg, 03_recibo_luz.pdf
+
+
+4. REGLAS PARA QUE NO LO RECHACEN
+---------------------------------
+- NOMBRE y DIRECCIÓN deben ser IGUALES en la ficha y en los documentos.
+  Si el recibo dice "Nacional 14", cambiar la ficha de "14-A" a "14"
+  ANTES de enviar.
+- El nombre de la ficha debe coincidir con el letrero o un documento.
+- Si el recibo está a nombre de María Arcelia Zepeda, explicarlo en la
+  descripción: es la dueña del negocio y del local.
+- NO crear otro perfil ni otro correo: un duplicado empeora el caso.
+- Abrir UN solo ticket. No mandar varios formularios.
+- El primer correo con el número de ticket es AUTOMÁTICO:
+  hay que RESPONDERLO para que lo tome un técnico.
+- Revisar la bandeja (y spam) de fernando.rozepeda@gmail.com;
+  las respuestas tardan días.
+
+
+5. DATOS DEL FORMULARIO
+-----------------------
+Ruta: gethelp -> empresa "Novedades Zepeda" -> motivo "Otro" o
+"No hay más métodos de verificación" -> Siguiente -> Recursos (Siguiente)
+-> datos de contacto -> Correo electrónico.
+
+- Nombre: Gabriel Fernando Rosas
+- Relación con la empresa: administrador (hijo de la dueña)
+- Correo: fernando.rozepeda@gmail.com
+- Teléfono: el de la tienda (requerido)
+- Nombre de la empresa: Novedades Zepeda
+- Dirección: la MISMA de los documentos
+- ID del perfil: 17096604980002055050
+- URL de Maps: https://www.google.com/maps?q=19.618693,-100.285778
+- Caso relacionado: hilo del foro 481426712
+
+Descripción (lista para pegar; ajustar la lista de documentos adjuntos):
+
+Nuestro Perfil de Negocio (ID 17096604980002055050), una tienda de ropa
+con más de 25 años en Mineral de Angangueo, Michoacán, muestra "Google is
+processing your verification" desde hace alrededor de 2 años y no es
+visible públicamente. El formulario de soporte lo marca como "Sin
+verificar" y la herramienta de estado como "Verificado". No se nos ofrece
+ningún otro método de verificación. La ubicación exacta del local es
+19.618693, -100.285778, del lado oriente de la calle Nacional, frente al
+Hotel Juárez. Adjuntamos recibo de luz a nombre de la dueña, María Arcelia
+Zepeda, y fotos del letrero, la fachada y el interior del local.
+Solicitamos revisar manualmente la verificación; también podemos hacer
+una verificación por video desde el local. Caso relacionado en la
+comunidad: hilo 481426712.
+
+
+6. DÓNDE DEJAR LOS ARCHIVOS
+---------------------------
+Guardar documentos y fotos en: agente_web/docs/insumos/
+NO subirlos al repositorio (tienen datos personales). Agregar a
+.gitignore la línea:  agente_web/docs/insumos/
