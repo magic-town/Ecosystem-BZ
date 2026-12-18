@@ -9,6 +9,3 @@ dist/
 build/
 .DS_Store
 .directory
-
-# Documentos y fotos para el formulario de Google (datos personales)
-agente_web/docs/insumos/
