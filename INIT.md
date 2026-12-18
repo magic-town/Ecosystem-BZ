@@ -12,7 +12,7 @@ Creación de sitio-web para una boutique de ropa de nombre: `Boutique Zepeda`. L
 4. Servicios
 5. Contacto
 
-## HOME
+## 1. HOME
 
 Para el diseño del Home vamos a dividir el documento html en secciones o paneles
 
@@ -74,14 +74,79 @@ Domicilio: Nacional 14, col. Centro. Mineral de Angangueo, 61410.
 Whatssapp: 7151201476
 email: boutiquezepeda@gmail.com
 
-## Catálogos
+## 2. Catálogos
 
-La pagina inicia con el menú ya sin la imagen del encabezado del home, usa un diseño para el encabezado alineado con lo ya hecho en HOME.
+Como encabezado colocamos `CATALOGOS/encabezado.webp` el menú debe estar en cada pagina como esta en HOME.
 
-La idea es agrupar 3 proveedores: `Price Shoes`, `Pakar`, `Cklass`. Aún no se cual es la ruta correcta, óptima para hospedar los catalogos, es decir, el objetivo es que esta pagina `Catálogos` 
+Para el contenido de la página debes agrupar 3 proveedores: `Price Shoes`, `Pakar`, `Cklass`. La pagina muestra las portadas que te comparto en:
 
+  - `CATALGOS/PORTADAS/Price_Shoes/*.webp` 
+  - `CATALGOS/PORTADAS/Pakar/*.webp`
+  - `CATALGOS/PORTADAS/Cklass/*.webp`
 
+Lo que no tengo definido y debes proponer la ruta correcta. ¿Donde se hospeda el catalogo real?, el completo, i.e., el libro pdf. Manejo al rededor de 40 catálogos por temporada, 2 temporadas al año, el peso de cada fichero va entre 10 MiB a los 320 MiB. Por ejemplo el sitio del cual los descargo siempre tiene todo en linea, quiero replicar su funcionalidad aclarando que mi hostign es Vercel. Un LLM me propueso guardar los catalogos en GitHub pages y que el enlace solo descargara el catalogo elegido, revisa que opciones existen y cual seria la optima en mi caso (sin pagar).
 
-
+Los enlaces a redes sociales se conservan como en HOME, esta página ya no lleva un pie de página. El diseño de esta y las demás paginas esta pendiente, aunque si tienes que asignar alguno, que este alineado a los heros y colores de encabezados, logo que hemos usado.
 
 ## Acerca de nosotros
+
+Dos bloques de contenido:
+
+- Mineral de Angagueo
+- Familia Zepeda - Cine Palacio y centro social.
+
+### Mineral de Angangueo
+
+Vas a redactar el contenido de manera breve, concreta, e inspiradora. Ideas centrales, resaltar a Angangueo como centro turistico del estado, por su importancia, historica, minera, biosfera, patrimonio de la humanidad nombrada por la UNESCO. Cuando me digo breve es que distribuyas el contenido de la página en 2 secciones, esta primera sección agrega 3 imagenes que reflejen el atractivo turistico de Angangueo.
+
+## Familia Zepeda - Cine Palacio y Centro Social.
+
+Agrega el siguiente texto
+
+---
+
+El local se encuentra ubicado en el inmueble que alguna vez albergó el **Cine Palacio**, cuya historia coincide con la época dorada del cine mexicano y el auge de la explotación minera en el municipio.
+
+En su momento, fue un centro de entretenimiento innovador que reflejaba la importancia de Angangueo como punto de referencia en el estado. Con el paso del tiempo, el inmueble evolucionó y albergó diferentes negocios, hasta convertirse en un espacio de convivencia social que conserva una tradición cultural muy arraigada: el juego de billar.
+
+La familia Zepeda ha sido anfitriona y responsable de este inmueble durante más de 90 años. Por su parte, hace ya 24 años incursionó en un nuevo giro comercial: la venta de artículos de vestir y moda.
+
+Hoy, el negocio se encuentra consolidado, respaldado por una trayectoria familiar y una visión sólida de crecimiento y posicionamiento comercial, manteniendo el vínculo con la historia y la identidad de Angangueo.
+
+---
+
+Te comparto la imagen `ABOUT_US/cine_palacio.webp`, colocala de manera bien distribuida seccion `Familia Zepeda - Cine Palacio, Centro Social`.
+
+Todas las páginas llevan los iconos de redes sociales.
+
+## Servicios
+
+Coloca como encabezado `SERVICES/encabezdo.webp`
+
+Redacta un contenido generico ya que este modulo esta en construcción. Solo te doy los conceptos que hoy dia ya manejamos:
+
+- Apertura de línea de crédito
+- Plan de pagos
+- Entrega a domicilio
+- Aceptamos diferentes formas de pago
+
+## Contacto
+
+Un encabezado con la paleta de colores definida. LLenalo de manera generica con los datos que ya tienes.
+
+En la parte inferior, agrega un formulario generico para que los visitantes nos compartan sus datos con las siguintes caracteristicas:
+
+Titulo: Dejanos tu comentarios.
+Nombre: String (38)
+email: String (20)
+Whatsapp: String (12) (opcional)
+Comentarios: String (80)
+
+Una nota al final del formulario: Solo usamos tu correo para anteder tu solicitud, no enviamos spam, ni subscripciones.
+
+## Comentarios adicionales
+
+GitHub: https://github.com/magic-town/boutique-zepeda-site
+Sera desplegado en Vercel a menos que propongas una mejor opcion gratuita.
+
+Este fichero `INIT.md` es una referencia, al terminar la planeación y definir el MVP en esta iteración, tu extraes lo que ocupes para cada elemento de la documentación, `README.md`, `docs/`, spec (de necesitarlo), `PRODUCT.md`, etc.
