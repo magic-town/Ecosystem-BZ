@@ -26,14 +26,15 @@ node scripts/check.mjs --reduced  # con prefers-reduced-motion
 node scripts/check.mjs -v         # con detalle de cada prueba
 ```
 
-Revisan, en Chrome sin ventana, que no haya errores de consola ni recursos 4xx, que los videos se reproduzcan, que el texto dinámico cambie, que la marquesina avance, el menú móvil, los enlaces de redes y que no haya desbordamiento horizontal en móvil.
+Revisan, en Chrome sin ventana, el HOME y Catálogos: que no haya errores de consola ni recursos 4xx, el menú (también el móvil), los enlaces de redes, el encabezado y que no haya desbordamiento horizontal en móvil. En el HOME, además: videos, texto dinámico y marquesina. En Catálogos: tarjetas por proveedor, portadas y botones de descarga. Localmente, Catálogos se abre en http://localhost:8000/catalogos.html (el servidor de Python no aplica `cleanUrls`).
 
 ## Estructura
 
 ```
 index.html          HOME
+catalogos.html      Catálogos (tarjetas generadas desde CATALOGOS/catalogos.json)
 css/styles.css      tokens + componentes compartidos + secciones
-js/main.js          menú, enlace activo, texto dinámico, apariciones, movimiento reducido
+js/main.js          menú, enlace activo, texto dinámico, marquesina, tarjetas de catálogos, apariciones, movimiento reducido
 HOME/ CATALOGOS/ ABOUT_US/ SERVICES/   recursos por página (miniatura para compartir: HOME/miniatura.jpg)
 vercel.json         cleanUrls (/catalogos → catalogos.html)
 .vercelignore       excluye documentación y scripts del despliegue

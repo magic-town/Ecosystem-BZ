@@ -159,20 +159,103 @@
   });
 
   /* ---- Aparición al entrar en pantalla ---- */
-  var revealItems = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.3 });
-    revealItems.forEach(function (el) { observer.observe(el); });
-  } else {
-    revealItems.forEach(function (el) { el.classList.add("is-visible"); });
+  var observer = "IntersectionObserver" in window
+    ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 })
+    : null;
+
+  function observeReveal(el) {
+    if (observer) observer.observe(el);
+    else el.classList.add("is-visible");
   }
+  document.querySelectorAll(".reveal").forEach(observeReveal);
+
+  /* ---- Catálogos: tarjetas generadas desde /CATALOGOS/catalogos.json ---- */
+  function renderCatalogs() {
+    var groups = document.querySelectorAll(".catalog-group[data-proveedor]");
+    if (!groups.length) return;
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function card(item, base) {
+      var li = el("li", "catalog-card reveal");
+
+      var cover = el("div", "catalog-card__cover");
+      var img = el("img");
+      img.src = item.portada;
+      img.alt = "Catálogo " + item.categoria + " de " + item.proveedor;
+      img.loading = "lazy";
+      img.decoding = "async";
+      cover.appendChild(img);
+
+      var body = el("div", "catalog-card__body");
+      body.appendChild(el("h3", "catalog-card__title", item.categoria));
+      body.appendChild(el("p", "catalog-card__season", item.temporada));
+
+      var button;
+      if (base && item.pdf) {
+        button = el("a", "btn catalog-card__btn", "Descargar PDF");
+        button.href = base + item.pdf;
+        button.setAttribute("download", "");
+        button.setAttribute("aria-label", "Descargar catálogo " + item.categoria + " de " + item.proveedor + " (PDF)");
+      } else {
+        button = el("span", "btn catalog-card__btn is-disabled", "Próximamente");
+        button.setAttribute("aria-disabled", "true");
+      }
+      body.appendChild(button);
+
+      li.appendChild(cover);
+      li.appendChild(body);
+      return li;
+    }
+
+    function showError() {
+      var intro = document.querySelector(".catalogs-intro");
+      var notice = el("p", "catalogs-notice", "No pudimos cargar los catálogos. Pídelos por ");
+      var link = el("a", "", "WhatsApp");
+      link.href = "https://wa.me/527151201476";
+      link.target = "_blank";
+      link.rel = "noopener";
+      notice.appendChild(link);
+      notice.appendChild(document.createTextNode("."));
+      if (intro) intro.appendChild(notice);
+    }
+
+    fetch("/CATALOGOS/catalogos.json")
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var base = data.descargas || "";
+        var items = data.catalogos || [];
+        groups.forEach(function (group) {
+          var grid = group.querySelector(".catalog-grid");
+          var mine = items.filter(function (item) { return item.proveedor === group.dataset.proveedor; });
+          mine.forEach(function (item) {
+            var node = card(item, base);
+            grid.appendChild(node);
+            observeReveal(node);
+          });
+          group.hidden = mine.length === 0;
+          var shortcut = document.querySelector('.catalogs-nav a[href="#' + group.id + '"]');
+          if (shortcut) shortcut.hidden = group.hidden;
+        });
+      })
+      .catch(showError);
+  }
+  renderCatalogs();
 
   /* ---- Reaccionar si cambia la preferencia de movimiento ---- */
   var onMotionChange = function () {

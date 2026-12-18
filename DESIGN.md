@@ -38,6 +38,13 @@ Copiar el bloque HTML de `index.html` tal cual. Están marcados con comentarios.
 - **Redes** (`.social-rail`): 3 botones redondos en columna, `position: fixed`, pegados al borde derecho y centrados verticalmente.
 - **Footer** (`.site-footer`): **solo en HOME**.
 
+## Componentes de Catálogos
+
+- **Introducción**: título de página (`.page-title`, serif 600 en petróleo) con la línea dorada (`.page-title__rule`), una línea en itálica y accesos rápidos a cada proveedor (`.catalogs-nav__link`): píldoras con borde dorado que se rellenan de petróleo al pasar el cursor.
+- **Grupo por proveedor** (`.catalog-group`): título serif seguido de una línea dorada que se desvanece hacia la derecha. Grilla `auto-fill, minmax(230px, 1fr)`: 4 columnas en escritorio y 2 fijas en 600 px o menos.
+- **Tarjeta de catálogo** (`.catalog-card`): fondo blanco, borde dorado tenue, radio de 18 px y `--shadow`. Portada en un recuadro 3:4 con `object-fit: contain` sobre un degradado petróleo muy claro, para no recortar portadas de proporciones distintas. Debajo, la categoría (serif), la temporada (mayúsculas en `--teal-400`) y el botón. Se eleva al pasar el cursor (solo con `hover`) y aparece con `.reveal`.
+- **Botón** (`.btn`): píldora dorada con texto petróleo en mayúsculas. `.is-disabled` ("Próximamente"): transparente, con borde punteado y texto atenuado.
+
 ## Movimiento
 
 - Curva de animación: `--ease: cubic-bezier(.22, .61, .36, 1)`.

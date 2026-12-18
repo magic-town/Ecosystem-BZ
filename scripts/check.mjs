@@ -1,12 +1,16 @@
-// Pruebas del HOME con Chrome headless vía CDP (Node 22, sin dependencias).
+// Pruebas del sitio con Chrome headless vía CDP (Node 22, sin dependencias).
 // Uso: node scripts/check.mjs [url] [--reduced] [-v]
+// Sin url prueba todas las páginas construidas; con url, solo esa (HOME o Catálogos según la ruta).
 // Requiere Google Chrome instalado y el sitio servido (p. ej. python3 -m http.server 8000).
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
-const url = process.argv.slice(2).find((a) => !a.startsWith("-")) || "http://127.0.0.1:8000/";
+const arg = process.argv.slice(2).find((a) => !a.startsWith("-"));
+const origin = "http://127.0.0.1:8000";
+// El servidor local de Python no aplica cleanUrls: las páginas se piden con .html
+const pages = arg ? [arg] : [`${origin}/`, `${origin}/catalogos.html`];
 const reduced = process.argv.includes("--reduced");
 const profile = mkdtempSync(join(tmpdir(), "bz-check-"));
 const port = 9300 + Math.floor(Math.random() * 500);
@@ -54,7 +58,8 @@ const evaluate = async (expr) => {
 };
 
 const results = [];
-const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
+let url;
+const check = (name, ok, detail = "") => results.push({ url, name, ok: !!ok, detail });
 
 await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable"); await send("Page.enable");
 
@@ -64,111 +69,163 @@ async function load(width, height = 900) {
   await sleep(3500);
 }
 
-// ---------- Escritorio ----------
-await load(1440);
+// ================= HOME =================
+async function homeChecks() {
+  await load(1440);
 
-const videos = await evaluate(`[...document.querySelectorAll("video")].map(v => ({paused: v.paused, muted: v.muted, loop: v.loop, t: v.currentTime, ready: v.readyState}))`);
-if (reduced) {
-  check("videos en pausa (movimiento reducido)", videos.every((v) => v.paused), JSON.stringify(videos));
-} else {
-  check("videos reproduciéndose, mudos y en loop", videos.length === 2 && videos.every((v) => !v.paused && v.muted && v.loop), JSON.stringify(videos));
-}
-
-// Muestras durante 3.5 s (más que la pausa de 2.4 s con la frase completa)
-const samples = [];
-for (let i = 0; i < 12; i++) {
-  samples.push(await evaluate(`document.querySelector(".typewriter__text").textContent`));
-  await sleep(300);
-}
-const distinct = [...new Set(samples)];
-if (reduced) check("texto dinámico fijo en el primer slogan", distinct.length === 1 && distinct[0] === "Renueva tu imagen, estrena felicidad.", JSON.stringify(distinct));
-else check("texto dinámico cambia", distinct.length > 1, JSON.stringify(distinct.slice(0, 4)));
-
-// Recorrer varios slogans
-if (!reduced) {
-  const seen = new Set();
-  for (let i = 0; i < 40; i++) {
-    const t = await evaluate(`document.querySelector(".typewriter__text").textContent`);
-    if (t.endsWith(".")) seen.add(t);
-    await sleep(500);
+  const videos = await evaluate(`[...document.querySelectorAll("video")].map(v => ({paused: v.paused, muted: v.muted, loop: v.loop, t: v.currentTime, ready: v.readyState}))`);
+  if (reduced) {
+    check("videos en pausa (movimiento reducido)", videos.every((v) => v.paused), JSON.stringify(videos));
+  } else {
+    check("videos reproduciéndose, mudos y en loop", videos.length === 2 && videos.every((v) => !v.paused && v.muted && v.loop), JSON.stringify(videos));
   }
-  check("texto dinámico completa varios slogans", seen.size >= 2, [...seen].join(" | "));
+
+  // Muestras durante 3.5 s (más que la pausa de 2.4 s con la frase completa)
+  const samples = [];
+  for (let i = 0; i < 12; i++) {
+    samples.push(await evaluate(`document.querySelector(".typewriter__text").textContent`));
+    await sleep(300);
+  }
+  const distinct = [...new Set(samples)];
+  if (reduced) check("texto dinámico fijo en el primer slogan", distinct.length === 1 && distinct[0] === "Renueva tu imagen, estrena felicidad.", JSON.stringify(distinct));
+  else check("texto dinámico cambia", distinct.length > 1, JSON.stringify(distinct.slice(0, 4)));
+
+  // Recorrer varios slogans
+  if (!reduced) {
+    const seen = new Set();
+    for (let i = 0; i < 40; i++) {
+      const t = await evaluate(`document.querySelector(".typewriter__text").textContent`);
+      if (t.endsWith(".")) seen.add(t);
+      await sleep(500);
+    }
+    check("texto dinámico completa varios slogans", seen.size >= 2, [...seen].join(" | "));
+  }
+
+  await evaluate(`document.querySelector(".brands").scrollIntoView({block: "center"})`);
+  await sleep(500);
+  const m1 = await evaluate(`getComputedStyle(document.querySelector(".marquee__track")).transform`);
+  await sleep(1200);
+  const m2 = await evaluate(`getComputedStyle(document.querySelector(".marquee__track")).transform`);
+  const dx = (m) => (m === "none" ? 0 : Number(m.split(",")[4]));
+  if (reduced) check("marquesina detenida", m1 === m2, `${m1} / ${m2}`);
+  else check("marquesina avanza de derecha a izquierda", dx(m2) < dx(m1), `${dx(m1)} → ${dx(m2)}`);
+
+  const imgs = await evaluate(`[...document.querySelectorAll("img")].filter(i => i.complete && i.naturalWidth === 0).map(i => i.src)`);
+  check("todas las imágenes cargan", imgs.length === 0, imgs.join(", "));
+
+  const reveal = await evaluate(`[...document.querySelectorAll(".reveal")].map(e => e.classList.contains("is-visible"))`);
+  await evaluate(`document.querySelector(".brand").scrollIntoView({block: "center"})`);
+  await sleep(1800);
+  const brandOpacity = await evaluate(`getComputedStyle(document.querySelector(".brand__title")).opacity`);
+  check("título de marca visible tras aparecer", brandOpacity === "1", `opacity=${brandOpacity}; reveal=${JSON.stringify(reveal)}`);
+
+  // Escritorio ancho: la marquesina no deja hueco
+  await load(1920);
+  const mq = await evaluate(`(() => { const t = document.querySelector(".marquee__track"); const shift = parseFloat(t.style.getPropertyValue("--marquee-shift")); return {track: Math.round(t.getBoundingClientRect().width), view: t.parentElement.clientWidth, shift, hidden: t.querySelectorAll('[aria-hidden="true"] img[alt=""]').length, visible: t.querySelectorAll(':scope > :not([aria-hidden])').length}; })()`);
+  check("marquesina sin hueco a 1920 px", mq.shift < 0 && mq.track + mq.shift >= mq.view && mq.visible === 7 && mq.hidden >= 7, JSON.stringify(mq));
 }
 
-await evaluate(`document.querySelector(".brands").scrollIntoView({block: "center"})`);
-await sleep(500);
-const m1 = await evaluate(`getComputedStyle(document.querySelector(".marquee__track")).transform`);
-await sleep(1200);
-const m2 = await evaluate(`getComputedStyle(document.querySelector(".marquee__track")).transform`);
-const dx = (m) => (m === "none" ? 0 : Number(m.split(",")[4]));
-if (reduced) check("marquesina detenida", m1 === m2, `${m1} / ${m2}`);
-else check("marquesina avanza de derecha a izquierda", dx(m2) < dx(m1), `${dx(m1)} → ${dx(m2)}`);
+// ================= Catálogos =================
+async function catalogChecks() {
+  await load(1440);
+  const groups = await evaluate(`[...document.querySelectorAll(".catalog-group")].map(g => [g.id, g.querySelectorAll(".catalog-card").length, g.hidden])`);
+  check("tarjetas agrupadas por proveedor (4, 4, 1)", JSON.stringify(groups) === JSON.stringify([["price-shoes", 4, false], ["pakar", 4, false], ["cklass", 1, false]]), JSON.stringify(groups));
 
-const imgs = await evaluate(`[...document.querySelectorAll("img")].filter(i => i.complete && i.naturalWidth === 0).map(i => i.src)`);
-check("todas las imágenes cargan", imgs.length === 0, imgs.join(", "));
+  const cards = await evaluate(`[...document.querySelectorAll(".catalog-card")].map(c => ({t: c.querySelector(".catalog-card__title")?.textContent, s: c.querySelector(".catalog-card__season")?.textContent, alt: c.querySelector("img")?.alt, btn: c.querySelector(".catalog-card__btn")?.textContent, href: c.querySelector(".catalog-card__btn")?.getAttribute("href")}))`);
+  check("cada tarjeta muestra categoría, temporada y portada con alt", cards.length === 9 && cards.every((c) => c.t && c.s && c.alt?.startsWith("Catálogo ")), JSON.stringify(cards.slice(0, 2)));
+  check("sin PDF: botones \"Próximamente\" sin enlace", cards.every((c) => c.btn === "Próximamente" && c.href === null), JSON.stringify(cards.map((c) => c.btn)));
 
-const reveal = await evaluate(`[...document.querySelectorAll(".reveal")].map(e => e.classList.contains("is-visible"))`);
-await evaluate(`document.querySelector(".brand").scrollIntoView({block: "center"})`);
-await sleep(1800);
-const brandOpacity = await evaluate(`getComputedStyle(document.querySelector(".brand__title")).opacity`);
-check("título de marca visible tras aparecer", brandOpacity === "1", `opacity=${brandOpacity}; reveal=${JSON.stringify(reveal)}`);
+  // Recorrer la página para cargar las portadas diferidas y mostrar las tarjetas
+  for (const id of ["price-shoes", "pakar", "cklass"]) {
+    await evaluate(`document.getElementById("${id}").scrollIntoView({block: "center", behavior: "instant"})`);
+    await sleep(900);
+  }
+  const covers = await evaluate(`[...document.querySelectorAll(".catalog-card img")].filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.src)`);
+  check("las 9 portadas cargan", covers.length === 0, covers.join(", "));
+  const hidden = await evaluate(`[...document.querySelectorAll(".catalog-card")].filter(c => getComputedStyle(c).opacity !== "1").length`);
+  check("tarjetas visibles tras aparecer", hidden === 0, `ocultas=${hidden}`);
 
-const active = await evaluate(`[...document.querySelectorAll(".site-nav__link[aria-current=page]")].map(a => a.textContent)`);
-check("enlace activo = HOME", active.length === 1 && active[0] === "HOME", JSON.stringify(active));
+  const footer = await evaluate(`document.querySelectorAll("footer").length`);
+  check("sin pie de página", footer === 0, `footer=${footer}`);
 
-const social = await evaluate(`[...document.querySelectorAll(".social-rail a")].map(a => [a.getAttribute("aria-label"), a.href, a.target, a.rel])`);
-const expected = [
-  ["WhatsApp", "https://wa.me/527151201476"],
-  ["Facebook", "https://www.facebook.com/boutiquezepeda17"],
-  ["Instagram", "https://www.instagram.com/boutiquezepeda17/"],
-];
-check("enlaces de redes correctos", expected.every(([l, h], i) => social[i]?.[0] === l && social[i]?.[1] === h && social[i]?.[2] === "_blank" && social[i]?.[3] === "noopener"), JSON.stringify(social));
+  // El ancla de un proveedor no queda bajo el encabezado fijo
+  await evaluate(`window.scrollTo({top: 0, behavior: "instant"}); document.querySelector('.catalogs-nav a[href="#pakar"]').click()`);
+  await sleep(1500);
+  const anchor = await evaluate(`(() => ({title: Math.round(document.getElementById("titulo-pakar").getBoundingClientRect().top), header: Math.round(document.querySelector(".site-header").getBoundingClientRect().bottom)}))()`);
+  check("ancla de proveedor visible bajo el encabezado", anchor.title >= anchor.header, JSON.stringify(anchor));
 
-const rail = await evaluate(`(() => { const r = document.querySelector(".social-rail").getBoundingClientRect(); return {right: Math.round(window.innerWidth - r.right), pos: getComputedStyle(document.querySelector(".social-rail")).position}; })()`);
-check("redes fijas pegadas al borde derecho", rail.right === 0 && rail.pos === "fixed", JSON.stringify(rail));
-
-const scrolled = await evaluate(`document.querySelector(".site-header").classList.contains("is-scrolled")`);
-check("encabezado compacto al hacer scroll", scrolled);
-
-// El encabezado fijo no debe entrar en bucle de compactar/expandir cerca del umbral
-await evaluate(`window.scrollTo({top: 30, behavior: "instant"})`);
-await sleep(600);
-const headerSamples = [];
-for (let i = 0; i < 10; i++) {
-  headerSamples.push(await evaluate(`[Math.round(scrollY), document.querySelector(".site-header").classList.contains("is-scrolled")].join(":")`));
-  await sleep(100);
+  await load(390, 844);
+  const cols = await evaluate(`getComputedStyle(document.querySelector(".catalog-grid")).gridTemplateColumns.split(" ").length`);
+  check("2 columnas en 390 px", cols === 2, `columnas=${cols}`);
 }
-const headerPos = await evaluate(`getComputedStyle(document.querySelector(".site-header")).position`);
-check("encabezado fijo y estable junto al umbral (sin temblor)", headerPos === "fixed" && new Set(headerSamples).size === 1 && headerSamples[0] === "30:true", `${headerPos} ${headerSamples.join(" ")}`);
 
-// ---------- Escritorio ancho: la marquesina no deja hueco ----------
-await load(1920);
-const mq = await evaluate(`(() => { const t = document.querySelector(".marquee__track"); const shift = parseFloat(t.style.getPropertyValue("--marquee-shift")); return {track: Math.round(t.getBoundingClientRect().width), view: t.parentElement.clientWidth, shift, hidden: t.querySelectorAll('[aria-hidden="true"] img[alt=""]').length, visible: t.querySelectorAll(':scope > :not([aria-hidden])').length}; })()`);
-check("marquesina sin hueco a 1920 px", mq.shift < 0 && mq.track + mq.shift >= mq.view && mq.visible === 6 && mq.hidden >= 6, JSON.stringify(mq));
+// ================= Comunes a todas las páginas =================
+async function commonChecks(label) {
+  await load(1440);
+  const active = await evaluate(`[...document.querySelectorAll(".site-nav__link[aria-current=page]")].map(a => a.textContent)`);
+  check(`enlace activo = ${label}`, active.length === 1 && active[0] === label, JSON.stringify(active));
 
-// ---------- Móvil ----------
-await load(390, 844);
-const before = await evaluate(`({vis: getComputedStyle(document.getElementById("menu-principal")).visibility, toggle: getComputedStyle(document.querySelector(".nav-toggle")).display})`);
-await evaluate(`document.querySelector(".nav-toggle").click()`);
-await sleep(700);
-const after = await evaluate(`({vis: getComputedStyle(document.getElementById("menu-principal")).visibility, exp: document.querySelector(".nav-toggle").getAttribute("aria-expanded"), links: [...document.querySelectorAll(".site-nav__link")].map(a => Math.round(a.getBoundingClientRect().height))})`);
-check("menú hamburguesa abre en 390 px", before.toggle === "block" && before.vis === "hidden" && after.vis === "visible" && after.exp === "true", JSON.stringify({ before, after }));
-await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-await sleep(600);
-const closed = await evaluate(`document.querySelector(".nav-toggle").getAttribute("aria-expanded")`);
-check("Escape cierra el menú", closed === "false", closed);
+  const social = await evaluate(`[...document.querySelectorAll(".social-rail a")].map(a => [a.getAttribute("aria-label"), a.href, a.target, a.rel])`);
+  const expected = [
+    ["WhatsApp", "https://wa.me/527151201476"],
+    ["Facebook", "https://www.facebook.com/boutiquezepeda17"],
+    ["Instagram", "https://www.instagram.com/boutiquezepeda17/"],
+  ];
+  check("enlaces de redes correctos", expected.every(([l, h], i) => social[i]?.[0] === l && social[i]?.[1] === h && social[i]?.[2] === "_blank" && social[i]?.[3] === "noopener"), JSON.stringify(social));
 
-const overflow = await evaluate(`document.documentElement.scrollWidth - window.innerWidth`);
-check("sin desbordamiento horizontal en móvil", overflow <= 0, `overflow=${overflow}px`);
+  const rail = await evaluate(`(() => { const r = document.querySelector(".social-rail").getBoundingClientRect(); return {right: Math.round(window.innerWidth - r.right), pos: getComputedStyle(document.querySelector(".social-rail")).position}; })()`);
+  check("redes fijas pegadas al borde derecho", rail.right === 0 && rail.pos === "fixed", JSON.stringify(rail));
 
-check("sin errores de consola", errors.length === 0, errors.join("\n"));
-check("sin recursos con error (4xx/5xx)", failed.length === 0, failed.join("\n"));
+  await evaluate(`window.scrollTo({top: 300, behavior: "instant"})`);
+  await sleep(500);
+  const scrolled = await evaluate(`document.querySelector(".site-header").classList.contains("is-scrolled")`);
+  check("encabezado compacto al hacer scroll", scrolled);
+
+  // El encabezado fijo no debe entrar en bucle de compactar/expandir cerca del umbral
+  await evaluate(`window.scrollTo({top: 30, behavior: "instant"})`);
+  await sleep(600);
+  const headerSamples = [];
+  for (let i = 0; i < 10; i++) {
+    headerSamples.push(await evaluate(`[Math.round(scrollY), document.querySelector(".site-header").classList.contains("is-scrolled")].join(":")`));
+    await sleep(100);
+  }
+  const headerPos = await evaluate(`getComputedStyle(document.querySelector(".site-header")).position`);
+  check("encabezado fijo y estable junto al umbral (sin temblor)", headerPos === "fixed" && new Set(headerSamples).size === 1 && headerSamples[0] === "30:true", `${headerPos} ${headerSamples.join(" ")}`);
+
+  await load(390, 844);
+  await load(390, 844);
+  const before = await evaluate(`({vis: getComputedStyle(document.getElementById("menu-principal")).visibility, toggle: getComputedStyle(document.querySelector(".nav-toggle")).display})`);
+  await evaluate(`document.querySelector(".nav-toggle").click()`);
+  await sleep(700);
+  const after = await evaluate(`({vis: getComputedStyle(document.getElementById("menu-principal")).visibility, exp: document.querySelector(".nav-toggle").getAttribute("aria-expanded"), links: [...document.querySelectorAll(".site-nav__link")].map(a => Math.round(a.getBoundingClientRect().height))})`);
+  check("menú hamburguesa abre en 390 px", before.toggle === "block" && before.vis === "hidden" && after.vis === "visible" && after.exp === "true", JSON.stringify({ before, after }));
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await sleep(600);
+  const closed = await evaluate(`document.querySelector(".nav-toggle").getAttribute("aria-expanded")`);
+  check("Escape cierra el menú", closed === "false", closed);
+
+  const overflow = await evaluate(`document.documentElement.scrollWidth - window.innerWidth`);
+  check("sin desbordamiento horizontal en móvil", overflow <= 0, `overflow=${overflow}px`);
+}
+
+for (url of pages) {
+  errors.length = 0;
+  failed.length = 0;
+  const isCatalog = new URL(url).pathname.startsWith("/catalogos");
+  if (isCatalog) await catalogChecks();
+  else await homeChecks();
+  await commonChecks(isCatalog ? "Catálogos" : "HOME");
+  check("sin errores de consola", errors.length === 0, errors.join("\n"));
+  check("sin recursos con error (4xx/5xx)", failed.length === 0, failed.join("\n"));
+}
 
 ws.close();
 chrome.kill();
 await sleep(500);
 try { rmSync(profile, { recursive: true, force: true }); } catch {}
 
-console.log(`\n== ${url}${reduced ? " (prefers-reduced-motion)" : ""}`);
-for (const r of results) console.log(`${r.ok ? "OK  " : "FAIL"} ${r.name}${r.detail && (!r.ok || process.argv.includes("-v")) ? "\n       " + r.detail : ""}`);
+for (const page of pages) {
+  console.log(`\n== ${page}${reduced ? " (prefers-reduced-motion)" : ""}`);
+  for (const r of results.filter((x) => x.url === page)) console.log(`${r.ok ? "OK  " : "FAIL"} ${r.name}${r.detail && (!r.ok || process.argv.includes("-v")) ? "\n       " + r.detail : ""}`);
+}
 process.exit(results.every((r) => r.ok) ? 0 : 1);
