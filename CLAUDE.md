@@ -7,7 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Sitio web de **Boutique Zepeda** (tienda de ropa en Mineral de Angangueo, Michoacán). **Qué está hecho, qué falta y en qué orden: [`docs/ESTADO.md`](docs/ESTADO.md). Léelo primero y actualízalo al terminar cada iteración.**
 
 - Stack: **HTML/CSS/JS puro, sin build ni dependencias**. Hoy existe `index.html` (HOME); las otras 4 páginas están pendientes.
-- Despliegue: **Vercel** (plan gratuito), como proyecto sin framework. `vercel.json` activa `cleanUrls` y `.vercelignore` excluye la documentación y `scripts/`.
+- Despliegue: **Vercel** (plan gratuito) en https://boutique-zepeda-site.vercel.app/, preset "Other" sin build; cada push a `main` se publica. `vercel.json` activa `cleanUrls` y `.vercelignore` excluye la documentación y `scripts/`.
+- **No crear una carpeta `public/`**: con el preset "Other", Vercel la toma como directorio de salida y dejaría de publicar el resto del sitio. Los recursos van en las carpetas por página (`HOME/`, `CATALOGOS/`…).
+- Metadatos para compartir (Open Graph y Twitter) en el `<head>` con URLs absolutas al dominio de Vercel. La imagen es `HOME/miniatura.jpg` (JPG, porque WhatsApp y Facebook no siempre aceptan WebP).
 - Remoto: https://github.com/magic-town/boutique-zepeda-site
 - Idioma del sitio, del contenido y de la documentación: español.
 

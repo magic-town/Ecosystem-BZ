@@ -34,11 +34,13 @@ Revisan, en Chrome sin ventana, que no haya errores de consola ni recursos 4xx, 
 index.html          HOME
 css/styles.css      tokens + componentes compartidos + secciones
 js/main.js          menú, enlace activo, texto dinámico, apariciones, movimiento reducido
-HOME/ CATALOGOS/ ABOUT_US/ SERVICES/   recursos por página
+HOME/ CATALOGOS/ ABOUT_US/ SERVICES/   recursos por página (miniatura para compartir: HOME/miniatura.jpg)
 vercel.json         cleanUrls (/catalogos → catalogos.html)
 .vercelignore       excluye documentación y scripts del despliegue
 ```
 
 ## Despliegue
 
-En Vercel, importar el repo `magic-town/boutique-zepeda-site` como proyecto **sin framework** (no hay comando de build y el directorio de salida es la raíz). Cada push a `main` se publica.
+Publicado en https://boutique-zepeda-site.vercel.app/ (Vercel, preset "Other", sin comando de build, directorio de salida = raíz). Cada push a `main` se publica.
+
+No crear una carpeta `public/`: con el preset "Other", Vercel la usaría como directorio de salida.

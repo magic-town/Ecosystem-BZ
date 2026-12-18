@@ -12,6 +12,13 @@ _Última actualización: 2026-12-18_
 - Tarjeta de bienvenida, marquesina de 6 marcas (de derecha a izquierda), botones de redes fijos y footer con datos de contacto.
 - Accesibilidad: enlace "Saltar al contenido", `aria-current`, alternativa para lectores de pantalla del texto dinámico y soporte completo de `prefers-reduced-motion`.
 - Posters `.webp` de los dos videos (primer fotograma).
+- Miniatura para compartir (Open Graph y Twitter Card) en `index.html`: `HOME/miniatura.jpg` (890×490; el original está en `HOME/miniatura.webp`), con URLs absolutas a `https://boutique-zepeda-site.vercel.app/`.
+
+### Despliegue
+
+- Publicado en **https://boutique-zepeda-site.vercel.app/** (Vercel, preset "Other", sin build, raíz `./`). Cada push a `main` se publica.
+- Comprobado en producción: `/` responde 200, y `INIT.md` y `scripts/` responden 404 gracias a `.vercelignore`.
+- **No crear una carpeta `public/`**: con el preset "Other", Vercel la usa como directorio de salida y publicaría solo su contenido.
 - Verificado con `node scripts/check.mjs` (normal y `--reduced`): todas las pruebas pasan, y se revisaron capturas a 1440 px y a 390 px.
 
 ### Cimientos para las demás páginas
@@ -39,14 +46,16 @@ Los enlaces del menú a las 4 páginas restantes **dan 404** hasta que se constr
 3. **Servicios** (`servicios.html`): encabezado `SERVICES/encabezado.webp`. Texto genérico sobre crédito, plan de pagos, entrega a domicilio y formas de pago.
 4. **Contacto** (`contacto.html`): encabezado con la paleta, sin imagen. Datos de contacto y formulario con `maxlength` (38/20/12/80). **Falta decidir a dónde se envía el formulario**: el sitio es estático, así que necesita un servicio de formularios gratuito o una función serverless de Vercel.
 5. **Hosting de los catálogos PDF.** Propuesta a validar: **GitHub Releases** en un repositorio aparte, por ejemplo `boutique-zepeda-catalogos`, con un release por temporada. Acepta archivos de hasta 2 GiB, la descarga es directa y gratuita, y no ocupa espacio del repo ni de Vercel. GitHub Pages no sirve, porque tiene un límite de 100 MiB por archivo y de 1 GB por sitio. Revisar los límites vigentes antes de decidir.
-6. **Desplegar en Vercel**: importar el repo como proyecto sin framework. Después, revisar en un celular real (autoplay en iOS y rendimiento de los videos).
+6. **Revisar en un celular real** el sitio publicado: autoplay en iOS y rendimiento de los videos. Comprobar la miniatura con el Sharing Debugger de Facebook (https://developers.facebook.com/tools/debug/) y pegando el enlace en WhatsApp. Si se cambia la imagen, conviene renombrarla, porque WhatsApp y Facebook la guardan en caché.
+   - Plan Hobby de Vercel: verificar si sus términos permiten un sitio comercial. Si no, una alternativa gratuita es Cloudflare Pages, sin cambios en el código.
+   - Si se usa un dominio propio, actualizar las URLs absolutas de `og:url`, `og:image`, `twitter:image` y `canonical` en cada página.
 7. Opcionales:
    - Comprimir más los videos (3.4 y 5.8 MB) con `ffmpeg` (CRF 28, 720p) si la carga en datos móviles se siente lenta.
-   - Agregar Open Graph (imagen y descripción) para que los enlaces compartidos por WhatsApp o Facebook se vean bien.
+   - Copiar el bloque de metadatos para compartir en cada página nueva, cambiando `og:url`, `canonical`, título y descripción.
 
 ## Orden sugerido
 
-Hosting de PDF (decisión) → Catálogos → Acerca de nosotros (conseguir las 3 imágenes) → Servicios → Contacto (decidir el envío del formulario) → despliegue en Vercel → Open Graph y optimización de videos.
+Hosting de PDF (decisión) → Catálogos → Acerca de nosotros (conseguir las 3 imágenes) → Servicios → Contacto (decidir el envío del formulario) → revisión en un celular real y optimización de videos.
 
 ## Cómo retomar
 
