@@ -119,6 +119,45 @@
   }
   startTypewriter();
 
+  /* ---- Marquesina: sin huecos en pantallas anchas y a velocidad constante ---- */
+  var MARQUEE_SPEED = 38; // px por segundo
+  var track = document.querySelector(".marquee__track");
+
+  function setupMarquee() {
+    if (!track) return;
+    // Quita las copias y mide una sola vuelta (los logos originales)
+    track.querySelectorAll('[aria-hidden="true"]').forEach(function (li) { li.remove(); });
+    var originals = Array.prototype.slice.call(track.children);
+    var setWidth = track.getBoundingClientRect().width;
+    if (!originals.length || !setWidth) return;
+
+    // Copias hasta cubrir el ancho visible más una vuelta completa
+    var needed = track.parentElement.clientWidth + setWidth;
+    var total = setWidth;
+    while (total < needed) {
+      originals.forEach(function (li) {
+        var copy = li.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelectorAll("img").forEach(function (img) { img.alt = ""; });
+        track.appendChild(copy);
+      });
+      total += setWidth;
+    }
+
+    track.style.setProperty("--marquee-shift", -setWidth + "px");
+    track.style.setProperty("--marquee-duration", (setWidth / MARQUEE_SPEED).toFixed(2) + "s");
+  }
+  setupMarquee();
+
+  var marqueeWidth = window.innerWidth;
+  var marqueeTimer = null;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === marqueeWidth) return; // ignora cambios solo de alto (barra del navegador móvil)
+    marqueeWidth = window.innerWidth;
+    clearTimeout(marqueeTimer);
+    marqueeTimer = setTimeout(setupMarquee, 150);
+  });
+
   /* ---- Aparición al entrar en pantalla ---- */
   var revealItems = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {

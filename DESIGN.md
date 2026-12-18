@@ -33,7 +33,7 @@ Los botones de redes usan los colores oficiales de cada red (WhatsApp `#25D366`,
 
 Copiar el bloque HTML de `index.html` tal cual. Están marcados con comentarios.
 
-- **Encabezado** (`.site-header`): sticky, con la imagen de fondo de cada página en la variable `--header-bg` (atributo `style`) y una capa azul petróleo en degradado: más clara a la izquierda, sobre la fachada, y más oscura a la derecha, donde va el menú. Logo de 84 px que se reduce a 54 px al hacer scroll (clase `is-scrolled`).
+- **Encabezado** (`.site-header`): fijo (`position: fixed`), con su alto reservado en `body` (`padding-top: var(--header-h)`), con la imagen de fondo de cada página en la variable `--header-bg` (atributo `style`) y una capa azul petróleo en degradado: más clara a la izquierda, sobre la fachada, y más oscura a la derecha, donde va el menú. Logo de 84 px que se reduce a 54 px al hacer scroll (clase `is-scrolled`). No usar `sticky`: el header ocuparía espacio en el flujo y, al compactarse, movería el scroll y entraría en un bucle de compactar/expandir (temblor).
 - **Menú** (`.site-nav`): un subrayado dorado→monarca que avanza de izquierda a derecha (`scaleX`) al pasar el cursor o con el foco. El enlace activo lo calcula `js/main.js` comparando la ruta (`aria-current="page"`). En pantallas de 860 px o menos se usa un botón hamburguesa con un panel desplegable que se cierra con Escape.
 - **Redes** (`.social-rail`): 3 botones redondos en columna, `position: fixed`, pegados al borde derecho y centrados verticalmente.
 - **Footer** (`.site-footer`): **solo en HOME**.
@@ -43,6 +43,7 @@ Copiar el bloque HTML de `index.html` tal cual. Están marcados con comentarios.
 - Curva de animación: `--ease: cubic-bezier(.22, .61, .36, 1)`.
 - Aparición al entrar en pantalla: clase `.reveal` → `.is-visible` (IntersectionObserver, umbral 0.3), con desenfoque y opacidad que se resuelven.
 - Videos: `autoplay muted loop playsinline`, con un poster `.webp` del primer fotograma.
+- Marquesina: velocidad constante de 38 px/s (`MARQUEE_SPEED` en `main.js`); `setupMarquee` clona logos hasta cubrir el ancho de la ventana más una vuelta, para que no quede hueco en pantallas anchas. Se pausa al pasar el ratón solo en dispositivos con `hover`.
 - **`prefers-reduced-motion`**: videos en pausa con su poster, texto dinámico fijo, marquesina detenida y sin desenfoques. Es obligatorio en cualquier animación nueva.
 
 ## Medidas

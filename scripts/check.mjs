@@ -130,6 +130,22 @@ check("redes fijas pegadas al borde derecho", rail.right === 0 && rail.pos === "
 const scrolled = await evaluate(`document.querySelector(".site-header").classList.contains("is-scrolled")`);
 check("encabezado compacto al hacer scroll", scrolled);
 
+// El encabezado fijo no debe entrar en bucle de compactar/expandir cerca del umbral
+await evaluate(`window.scrollTo({top: 30, behavior: "instant"})`);
+await sleep(600);
+const headerSamples = [];
+for (let i = 0; i < 10; i++) {
+  headerSamples.push(await evaluate(`[Math.round(scrollY), document.querySelector(".site-header").classList.contains("is-scrolled")].join(":")`));
+  await sleep(100);
+}
+const headerPos = await evaluate(`getComputedStyle(document.querySelector(".site-header")).position`);
+check("encabezado fijo y estable junto al umbral (sin temblor)", headerPos === "fixed" && new Set(headerSamples).size === 1 && headerSamples[0] === "30:true", `${headerPos} ${headerSamples.join(" ")}`);
+
+// ---------- Escritorio ancho: la marquesina no deja hueco ----------
+await load(1920);
+const mq = await evaluate(`(() => { const t = document.querySelector(".marquee__track"); const shift = parseFloat(t.style.getPropertyValue("--marquee-shift")); return {track: Math.round(t.getBoundingClientRect().width), view: t.parentElement.clientWidth, shift, hidden: t.querySelectorAll('[aria-hidden="true"] img[alt=""]').length, visible: t.querySelectorAll(':scope > :not([aria-hidden])').length}; })()`);
+check("marquesina sin hueco a 1920 px", mq.shift < 0 && mq.track + mq.shift >= mq.view && mq.visible === 6 && mq.hidden >= 6, JSON.stringify(mq));
+
 // ---------- Móvil ----------
 await load(390, 844);
 const before = await evaluate(`({vis: getComputedStyle(document.getElementById("menu-principal")).visibility, toggle: getComputedStyle(document.querySelector(".nav-toggle")).display})`);

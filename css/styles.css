@@ -32,7 +32,10 @@
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
 
 body {
   margin: 0;
@@ -42,6 +45,8 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  /* Reserva el alto del encabezado fijo; no cambia al compactarse */
+  padding-top: var(--header-h);
 }
 
 img, video { display: block; max-width: 100%; }
@@ -81,8 +86,12 @@ a { color: inherit; }
 
 /* ---------- Encabezado ---------- */
 .site-header {
-  position: sticky;
+  /* Fijo (no sticky): si ocupara espacio en el flujo, al compactarse movería
+     el scroll y entraría en un bucle de compactar/expandir (temblor). */
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 50;
   background-image:
     linear-gradient(90deg, rgba(14, 58, 66, .30) 0%, rgba(14, 58, 66, .50) 35%, rgba(14, 58, 66, .84) 70%, rgba(14, 58, 66, .90) 100%),
@@ -449,10 +458,15 @@ a { color: inherit; }
   margin: 0;
   padding: .75rem 0;
   list-style: none;
-  animation: marquee 32s linear infinite;
+  animation: marquee var(--marquee-duration, 32s) linear infinite;
+  will-change: transform;
 }
 
-.marquee:hover .marquee__track { animation-play-state: paused; }
+/* Pausa solo con ratón: en pantallas táctiles el :hover se queda pegado */
+@media (hover: hover) {
+  .marquee:hover .marquee__track { animation-play-state: paused; }
+  .marquee__item:hover { transform: translateY(-4px); }
+}
 
 .marquee__item {
   flex: 0 0 auto;
@@ -465,7 +479,6 @@ a { color: inherit; }
   transition: transform .3s var(--ease);
 }
 
-.marquee__item:hover { transform: translateY(-4px); }
 
 .marquee__item img {
   width: 100%;
@@ -475,7 +488,7 @@ a { color: inherit; }
 
 @keyframes marquee {
   from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  to { transform: translateX(var(--marquee-shift, -50%)); }
 }
 
 /* ---------- Pie de página ---------- */

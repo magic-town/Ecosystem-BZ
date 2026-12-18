@@ -6,10 +6,11 @@ _Última actualización: 2026-12-18_
 
 ### HOME (`index.html`): MVP completo
 
-- Encabezado sticky con la fachada de fondo, el logo y un menú con subrayado animado; hamburguesa en móvil.
+- Encabezado fijo con la fachada de fondo, el logo y un menú con subrayado animado; hamburguesa en móvil.
 - Hero en video (`hero.mp4`) y texto dinámico con los 3 slogans.
 - Segundo hero: video `portada.mp4` y "Boutique Zepeda · Angangueo, Michoacán", que aparece desenfocado y luego se enfoca.
 - Tarjeta de bienvenida, marquesina de 6 marcas (de derecha a izquierda), botones de redes fijos y footer con datos de contacto.
+- Correcciones: el encabezado temblaba al abrir la página (era `sticky` y al compactarse entraba en un bucle; ahora es `fixed` con su alto reservado) y la marquesina dejaba un hueco en pantallas de más de ~1200 px y se quedaba en pausa tras un toque en móvil. Ambas tienen prueba en `scripts/check.mjs`.
 - Accesibilidad: enlace "Saltar al contenido", `aria-current`, alternativa para lectores de pantalla del texto dinámico y soporte completo de `prefers-reduced-motion`.
 - Posters `.webp` de los dos videos (primer fotograma).
 - Miniatura para compartir (Open Graph y Twitter Card) en `index.html`: `HOME/miniatura.jpg` (890×490; el original está en `HOME/miniatura.webp`), con URLs absolutas a `https://boutique-zepeda-site.vercel.app/`.
