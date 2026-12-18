@@ -4,16 +4,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado del repositorio
 
-Sitio web de **Boutique Zepeda** (tienda de ropa en Mineral de Angangueo, Michoacán). Todavía **no hay código**: el repo contiene solo los recursos multimedia y `INIT.md`, que es la especificación completa del sitio. No existen aún comandos de build, lint ni tests; cuando se elija un stack, documentarlos aquí.
+Sitio web de **Boutique Zepeda** (tienda de ropa en Mineral de Angangueo, Michoacán). **Qué está hecho, qué falta y en qué orden: [`docs/ESTADO.md`](docs/ESTADO.md). Léelo primero y actualízalo al terminar cada iteración.**
 
-- Despliegue previsto: **Vercel** (plan gratuito), salvo que se proponga una opción gratuita mejor.
+- Stack: **HTML/CSS/JS puro, sin build ni dependencias**. Hoy existe `index.html` (HOME); las otras 4 páginas están pendientes.
+- Despliegue: **Vercel** (plan gratuito), como proyecto sin framework. `vercel.json` activa `cleanUrls` y `.vercelignore` excluye la documentación y `scripts/`.
 - Remoto: https://github.com/magic-town/boutique-zepeda-site
 - Idioma del sitio, del contenido y de la documentación: español.
 
-## Flujo de trabajo acordado (de `INIT.md`)
+## Comandos
 
-- **Proponer un plan antes de escribir código**, alineado con los objetivos de `INIT.md`. La paleta de colores, la tipografía y las skills de diseño están por definirse en ese plan (el usuario menciona la skill `impeccable`, que genera `PRODUCT.md` y `DESIGN.md`, y el comando `/design`).
-- `INIT.md` es una referencia de entrada: al cerrar la planeación del MVP, extraer su contenido hacia `README.md`, `docs/`, `PRODUCT.md`, etc.
+```bash
+python3 -m http.server 8000          # previsualizar en http://localhost:8000/ (las rutas son absolutas: hay que servir la raíz)
+node scripts/check.mjs [-v]          # pruebas en Chrome sin ventana vía CDP (consola, 404, videos, texto dinámico, marquesina, menú móvil, redes)
+node scripts/check.mjs --reduced     # las mismas pruebas con prefers-reduced-motion
+```
+
+`scripts/check.mjs` necesita Google Chrome y Node 22 o superior, con el servidor ya corriendo. Las pruebas son específicas del HOME; para otras páginas, extiéndelo o pásale otra URL como primer argumento.
+
+## Flujo de trabajo acordado
+
+- **Proponer un plan antes de escribir código**, alineado con `INIT.md`.
+- `PRODUCT.md` (objetivos, páginas, datos de la tienda) y `DESIGN.md` (paleta, tipografía, componentes, movimiento) son la fuente de verdad del producto y del diseño; `INIT.md` es la especificación original.
+
+## Arquitectura
+
+- `css/styles.css` y `js/main.js` son compartidos por todas las páginas. Los tokens están en `:root` y deben coincidir con `DESIGN.md`.
+- No hay sistema de plantillas: el `<head>`, el encabezado, el menú y el bloque de redes de `index.html` se **copian** en cada página nueva. Un cambio en esos bloques se replica en todos los `.html`. La imagen de encabezado de cada página va en la variable `--header-bg` del atributo `style` de `<header>`.
+- `js/main.js` marca el enlace activo comparando `location.pathname` normalizado con el `href` del menú. Por eso los enlaces usan rutas limpias (`/catalogos`, `/acerca`, `/servicios`, `/contacto`) y los archivos deben llamarse `catalogos.html`, `acerca.html`, `servicios.html` y `contacto.html`.
+- La clase `js` se agrega a `<html>` con un script en línea en el `<head>`; las animaciones `.reveal` solo ocultan el contenido si esa clase existe.
+- Toda animación debe respetar `prefers-reduced-motion`: lo cubren el bloque al final de `styles.css` y `applyVideoMotion` y `startTypewriter` en `main.js`.
 
 ## Estructura del sitio
 
@@ -23,8 +42,8 @@ Las carpetas de recursos corresponden a cada página:
 
 | Carpeta | Página | Uso |
 |---|---|---|
-| `HOME/1_SECCION/` | HOME | `encabezado.webp` (fondo del header), `logo_ocean.webp` (logo, a la izquierda), `hero.mp4` (hero en loop) |
-| `HOME/2_SECCION/` | HOME | `portada.mp4`: video en loop del recuadro izquierdo (más ancho) junto al título "Boutique Zepeda / Angangueo, Michoacán" |
+| `HOME/1_SECCION/` | HOME | `encabezado.webp` (fondo del header), `logo_ocean.webp` (logo, a la izquierda), `hero.mp4` (hero en loop) y `hero-poster.webp` (su primer fotograma) |
+| `HOME/2_SECCION/` | HOME | `portada.mp4` y `portada-poster.webp`: video en loop del recuadro izquierdo (más ancho) junto al título "Boutique Zepeda / Angangueo, Michoacán" |
 | `HOME/3_SECCION/` | HOME | Logos de marcas para la marquesina (de derecha a izquierda) |
 | `CATALOGOS/` | Catálogos | `encabezado.webp` y `PORTADAS/<Proveedor>/*.webp`, agrupadas por proveedor: Price Shoes, Pakar, Cklass |
 | `ABOUT_US/` | Acerca de nosotros | `encabezado.webp`, `cine_palacio.webp` (sección "Familia Zepeda - Cine Palacio y Centro Social") |
@@ -37,10 +56,10 @@ Contacto no tiene imagen de encabezado: se usa la paleta definida.
 ## Restricciones transversales
 
 - **Botones de redes sociales en todas las páginas**: iconos redondos, en vertical, pegados a la barra de desplazamiento.
-  - WhatsApp: 7151201476
+  - WhatsApp: `https://wa.me/527151201476` (lada de México: 52)
   - Facebook: https://www.facebook.com/boutiquezepeda17
   - Instagram: https://www.instagram.com/boutiquezepeda17/
 - **Pie de página solo en HOME** (Catálogos lo excluye de forma explícita). Datos: Nacional 14, col. Centro, Mineral de Angangueo, 61410 · WhatsApp 7151201476 · boutiquezepeda@gmail.com.
 - **Formulario de Contacto** con longitudes máximas: Nombre 38, email 20, WhatsApp 12 (opcional), Comentarios 80, más la nota de privacidad de `INIT.md`.
-- **Catálogos PDF fuera del repo**: hay unos 40 catálogos por temporada, 2 temporadas al año, de 10 a 320 MiB cada uno. No hacer commit de los PDF (GitHub rechaza archivos de más de 100 MiB y Vercel no está pensado para servirlos). El hosting gratuito de los PDF está pendiente de definir: forma parte del plan, y cada portada debe enlazar a la descarga de su catálogo.
+- **Catálogos PDF fuera del repo**: hay unos 40 catálogos por temporada, 2 temporadas al año, de 10 a 320 MiB cada uno. No hacer commit de los PDF (GitHub rechaza archivos de más de 100 MiB y Vercel no está pensado para servirlos). El hosting gratuito de los PDF está pendiente de definir (hay una propuesta en `docs/ESTADO.md`), y cada portada debe enlazar a la descarga de su catálogo.
 - Los textos fijos (slogans del hero, bienvenida, historia del Cine Palacio) están literales en `INIT.md`; usar esos textos sin reescribirlos, salvo donde `INIT.md` pide redactar (Angangueo, Servicios).

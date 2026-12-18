@@ -1,0 +1,52 @@
+# DESIGN.md: sistema de diseño de Boutique Zepeda
+
+Fuente de verdad del diseño. Los tokens viven en `:root` de `css/styles.css`; si cambias algo aquí, cámbialo también allá.
+
+## Concepto
+
+Elegancia serena con raíces locales. La paleta sale del logo (un círculo **azul petróleo** con borde **dorado**) y de la **mariposa monarca**, símbolo de la Reserva de la Biosfera en Angangueo. Fondo marfil cálido, mucho aire entre secciones, esquinas suaves y filetes dorados finos.
+
+## Paleta
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--teal-900` | `#0E3A42` | Footer, capa del encabezado, texto fuerte |
+| `--teal-700` | `#1D5963` | Color de marca: títulos |
+| `--teal-400` | `#459FA1` | Hover y detalles |
+| `--gold` | `#C9A24B` | Subrayado del menú, filetes, bordes, etiquetas |
+| `--gold-soft` | `#E4CF94` | Texto dorado sobre fondos oscuros, enlace activo |
+| `--monarch` | `#F2A603` | Acento puntual (cursor del texto dinámico, degradado del subrayado) |
+| `--ivory` | `#FAF6EF` | Fondo de página |
+| `--ink` | `#1E2424` | Texto corrido |
+
+Los botones de redes usan los colores oficiales de cada red (WhatsApp `#25D366`, Facebook `#1877F2` y el degradado de Instagram).
+
+## Tipografía (Google Fonts)
+
+| Rol | Fuente | Dónde |
+|---|---|---|
+| Script de marca | **Great Vibes** | "Boutique Zepeda" (segundo hero y footer) |
+| Serif display | **Cormorant Garamond** (400–600, itálica) | Títulos, slogans, subtítulo "Angangueo, Michoacán" (en versalitas con tracking amplio) |
+| Sans | **Montserrat** (400–600) | Menú (mayúsculas, tracking .16em), texto corrido, etiquetas |
+
+## Componentes compartidos (van en todas las páginas)
+
+Copiar el bloque HTML de `index.html` tal cual. Están marcados con comentarios.
+
+- **Encabezado** (`.site-header`): sticky, con la imagen de fondo de cada página en la variable `--header-bg` (atributo `style`) y una capa azul petróleo en degradado: más clara a la izquierda, sobre la fachada, y más oscura a la derecha, donde va el menú. Logo de 84 px que se reduce a 54 px al hacer scroll (clase `is-scrolled`).
+- **Menú** (`.site-nav`): un subrayado dorado→monarca que avanza de izquierda a derecha (`scaleX`) al pasar el cursor o con el foco. El enlace activo lo calcula `js/main.js` comparando la ruta (`aria-current="page"`). En pantallas de 860 px o menos se usa un botón hamburguesa con un panel desplegable que se cierra con Escape.
+- **Redes** (`.social-rail`): 3 botones redondos en columna, `position: fixed`, pegados al borde derecho y centrados verticalmente.
+- **Footer** (`.site-footer`): **solo en HOME**.
+
+## Movimiento
+
+- Curva de animación: `--ease: cubic-bezier(.22, .61, .36, 1)`.
+- Aparición al entrar en pantalla: clase `.reveal` → `.is-visible` (IntersectionObserver, umbral 0.3), con desenfoque y opacidad que se resuelven.
+- Videos: `autoplay muted loop playsinline`, con un poster `.webp` del primer fotograma.
+- **`prefers-reduced-motion`**: videos en pausa con su poster, texto dinámico fijo, marquesina detenida y sin desenfoques. Es obligatorio en cualquier animación nueva.
+
+## Medidas
+
+- Contenedor: 1180 px máximo, con margen lateral `clamp(1.25rem, 4vw, 2.5rem)`.
+- Radio: 18 px en tarjetas y videos; 16 px en los logos de la marquesina.
+- Sombra: `--shadow` (azul petróleo difuso).

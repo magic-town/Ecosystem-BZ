@@ -1,0 +1,560 @@
+/* =========================================================
+   Boutique Zepeda: estilos compartidos + HOME
+   Tokens y decisiones de diseño documentados en DESIGN.md
+   ========================================================= */
+
+:root {
+  /* Paleta (tomada del logo y de la mariposa monarca) */
+  --teal-900: #0E3A42;
+  --teal-700: #1D5963;
+  --teal-400: #459FA1;
+  --gold: #C9A24B;
+  --gold-soft: #E4CF94;
+  --monarch: #F2A603;
+  --ivory: #FAF6EF;
+  --ink: #1E2424;
+  --white: #FFFFFF;
+
+  /* Tipografía */
+  --font-script: "Great Vibes", "Brush Script MT", cursive;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Espaciado y forma */
+  --container: 1180px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --radius: 18px;
+  --shadow: 0 18px 40px -18px rgba(14, 58, 66, .45);
+  --header-h: 108px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, video { display: block; max-width: 100%; }
+
+a { color: inherit; }
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem; top: -100px;
+  z-index: 100;
+  padding: .6rem 1rem;
+  background: var(--gold);
+  color: var(--teal-900);
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ---------- Encabezado ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-image:
+    linear-gradient(90deg, rgba(14, 58, 66, .30) 0%, rgba(14, 58, 66, .50) 35%, rgba(14, 58, 66, .84) 70%, rgba(14, 58, 66, .90) 100%),
+    var(--header-bg);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 2px 18px rgba(0, 0, 0, .18);
+  transition: box-shadow .3s var(--ease);
+}
+
+.site-header__inner {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  transition: height .3s var(--ease);
+}
+
+.site-header__brand { display: inline-flex; flex-shrink: 0; }
+
+.site-header__logo {
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35));
+  transition: width .3s var(--ease), height .3s var(--ease);
+}
+
+.site-header.is-scrolled .site-header__inner { height: 68px; }
+.site-header.is-scrolled .site-header__logo { width: 54px; height: 54px; }
+
+/* ---------- Menú ---------- */
+.site-nav__list {
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2.2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__link {
+  position: relative;
+  display: inline-block;
+  padding: .4rem 0;
+  color: var(--white);
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+  transition: color .25s var(--ease);
+}
+
+/* Subrayado dorado que avanza de izquierda a derecha */
+.site-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--monarch));
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .45s var(--ease);
+}
+
+.site-nav__link:hover,
+.site-nav__link:focus-visible { color: var(--gold-soft); }
+
+.site-nav__link:hover::after,
+.site-nav__link:focus-visible::after,
+.site-nav__link[aria-current="page"]::after { transform: scaleX(1); }
+
+.site-nav__link[aria-current="page"] { color: var(--gold-soft); }
+
+/* Botón hamburguesa (solo móvil) */
+.nav-toggle {
+  display: none;
+  position: relative;
+  width: 44px; height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid rgba(228, 207, 148, .55);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.nav-toggle__bar,
+.nav-toggle__bar::before,
+.nav-toggle__bar::after {
+  position: absolute;
+  left: 50%;
+  width: 20px; height: 2px;
+  margin-left: -10px;
+  background: var(--gold-soft);
+  border-radius: 2px;
+  transition: transform .3s var(--ease), opacity .2s;
+}
+.nav-toggle__bar { top: 50%; margin-top: -1px; }
+.nav-toggle__bar::before, .nav-toggle__bar::after { content: ""; left: 0; margin-left: 0; }
+.nav-toggle__bar::before { top: -6px; }
+.nav-toggle__bar::after { top: 6px; }
+
+.nav-toggle[aria-expanded="true"] .nav-toggle__bar { background: transparent; }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bar::before { transform: translateY(6px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bar::after { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 860px) {
+  .nav-toggle { display: block; }
+
+  .site-nav {
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    background: rgba(14, 58, 66, .97);
+    border-top: 1px solid rgba(201, 162, 75, .4);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition: clip-path .4s var(--ease), visibility 0s linear .4s;
+  }
+
+  .site-nav.is-open {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition: clip-path .4s var(--ease), visibility 0s;
+  }
+
+  .site-nav__list {
+    flex-direction: column;
+    gap: 0;
+    padding: .75rem var(--gutter) 1.25rem;
+  }
+
+  .site-nav__link {
+    display: block;
+    padding: .85rem 0;
+    font-size: .85rem;
+  }
+  .site-nav__link::after { bottom: .5rem; right: auto; width: 3.5rem; }
+}
+
+/* ---------- Redes sociales (fijas, pegadas a la barra de desplazamiento) ---------- */
+.social-rail {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  padding: .7rem .5rem;
+  background: rgba(250, 246, 239, .85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(201, 162, 75, .45);
+  border-right: 0;
+  border-radius: 28px 0 0 28px;
+  box-shadow: var(--shadow);
+  transform: translateY(-50%);
+}
+
+.social-rail__btn {
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  color: var(--white);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+
+.social-rail__btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+.social-rail__btn:hover,
+.social-rail__btn:focus-visible {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
+}
+
+.social-rail__btn--whatsapp { background: #25D366; }
+.social-rail__btn--facebook { background: #1877F2; }
+.social-rail__btn--instagram {
+  background: radial-gradient(circle at 30% 110%, #FDD66B 0%, #F77737 30%, #E1306C 55%, #C13584 75%, #5851DB 100%);
+}
+
+@media (max-width: 600px) {
+  .social-rail { padding: .5rem .35rem; gap: .45rem; }
+  .social-rail__btn { width: 38px; height: 38px; }
+  .social-rail__btn svg { width: 19px; height: 19px; }
+}
+
+/* ---------- Marco de video ---------- */
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--teal-900);
+  box-shadow: var(--shadow);
+  aspect-ratio: 16 / 9;
+}
+
+.media-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 75, .35);
+  pointer-events: none;
+}
+
+.media-frame__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- 1. Hero ---------- */
+.hero { padding-top: clamp(2.5rem, 7vw, 5rem); }
+
+.media-frame--wide { max-width: 1040px; margin-inline: auto; }
+
+.typewriter {
+  min-height: 2.6em;
+  margin: clamp(1.75rem, 4vw, 2.75rem) 0 0;
+  color: var(--teal-900);
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.typewriter__cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: .12em;
+  vertical-align: -.1em;
+  background: var(--monarch);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- 2. Segundo hero y marca ---------- */
+.brand { padding-top: clamp(4rem, 10vw, 7.5rem); }
+
+.brand__grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.brand__text { text-align: center; }
+
+.brand__title {
+  margin: 0;
+  color: var(--teal-700);
+  font-family: var(--font-script);
+  font-size: clamp(3.6rem, 7.5vw, 6.2rem);
+  font-weight: 400;
+  line-height: 1.1;
+  text-shadow: 0 6px 24px rgba(29, 89, 99, .18);
+}
+
+.brand__rule {
+  display: block;
+  width: 120px;
+  height: 1px;
+  margin: 1.25rem auto 1rem;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.brand__subtitle {
+  margin: 0;
+  color: var(--teal-900);
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+
+/* Aparición difuminada (se activa al entrar en pantalla) */
+.js .reveal .brand__title,
+.js .reveal .brand__rule,
+.js .reveal .brand__subtitle,
+.js .welcome__card.reveal {
+  opacity: 0;
+  filter: blur(12px);
+  transition: opacity 1.4s var(--ease), filter 1.4s var(--ease), transform 1.4s var(--ease);
+}
+.js .reveal .brand__title { transform: translateY(12px) scale(.98); }
+.js .reveal .brand__rule { transform: scaleX(0); transition-delay: .5s; }
+.js .reveal .brand__subtitle { transform: translateY(8px); transition-delay: .8s; }
+.js .welcome__card.reveal { transform: translateY(18px); filter: blur(6px); }
+
+.js .reveal.is-visible .brand__title,
+.js .reveal.is-visible .brand__rule,
+.js .reveal.is-visible .brand__subtitle,
+.js .welcome__card.reveal.is-visible {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* ---------- 3. Bienvenida ---------- */
+.welcome { padding-top: clamp(4rem, 10vw, 7rem); }
+
+.welcome__card {
+  position: relative;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 3.25rem) clamp(1.5rem, 5vw, 3.5rem);
+  background: var(--white);
+  border: 1px solid rgba(201, 162, 75, .55);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.welcome__card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(201, 162, 75, .25);
+  border-radius: calc(var(--radius) - 6px);
+  pointer-events: none;
+}
+
+.welcome__title {
+  margin: 0 0 .5rem;
+  color: var(--teal-700);
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.welcome__lead {
+  margin: 0 0 1.25rem;
+  color: var(--teal-900);
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+  font-style: italic;
+}
+
+.welcome__card p:not(.welcome__lead) { margin: 0 0 .9rem; color: #3A4444; }
+.welcome__card p:last-child { margin-bottom: 0; }
+
+/* ---------- Marquesina (de derecha a izquierda) ---------- */
+.brands { padding: clamp(3.5rem, 8vw, 5.5rem) 0 clamp(4rem, 9vw, 6rem); }
+
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  padding: .75rem 0;
+  list-style: none;
+  animation: marquee 32s linear infinite;
+}
+
+.marquee:hover .marquee__track { animation-play-state: paused; }
+
+.marquee__item {
+  flex: 0 0 auto;
+  width: clamp(120px, 14vw, 170px);
+  aspect-ratio: 1;
+  margin-right: clamp(1rem, 2.5vw, 2rem);
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px -12px rgba(14, 58, 66, .5);
+  transition: transform .3s var(--ease);
+}
+
+.marquee__item:hover { transform: translateY(-4px); }
+
+.marquee__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- Pie de página ---------- */
+.site-footer {
+  padding: clamp(3.5rem, 8vw, 5rem) 0 2rem;
+  background: var(--teal-900);
+  color: rgba(255, 255, 255, .85);
+  border-top: 3px solid var(--gold);
+}
+
+.site-footer__inner { text-align: center; }
+
+.site-footer__name {
+  margin: 0 0 1.25rem;
+  color: var(--gold-soft);
+  font-family: var(--font-script);
+  font-size: clamp(2.6rem, 5vw, 3.4rem);
+  line-height: 1.1;
+}
+
+.site-footer__info {
+  font-style: normal;
+  font-size: .95rem;
+}
+
+.site-footer__info p { margin: 0 0 .55rem; }
+
+.site-footer__label {
+  display: inline-block;
+  margin-right: .5rem;
+  color: var(--gold);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.site-footer__info a {
+  color: var(--white);
+  text-decoration-color: rgba(201, 162, 75, .6);
+  text-underline-offset: 3px;
+}
+.site-footer__info a:hover { color: var(--gold-soft); }
+
+@media (max-width: 600px) {
+  .site-footer__info p { margin-bottom: 1rem; }
+  .site-footer__label { display: block; margin: 0 0 .15rem; }
+}
+
+.site-footer__copy {
+  margin: 2.5rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .55);
+  font-size: .8rem;
+  letter-spacing: .08em;
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px) {
+  :root { --header-h: 76px; }
+  .site-header__logo { width: 58px; height: 58px; }
+  .site-header.is-scrolled .site-header__logo { width: 48px; height: 48px; }
+  .brand__grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    transition-delay: 0s !important;
+  }
+  .marquee__track { animation: none; }
+  .typewriter__cursor { display: none; }
+  .js .reveal .brand__title,
+  .js .reveal .brand__rule,
+  .js .reveal .brand__subtitle,
+  .js .welcome__card.reveal { opacity: 1; filter: none; transform: none; }
+}

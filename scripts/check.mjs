@@ -1,0 +1,158 @@
+// Pruebas del HOME con Chrome headless vía CDP (Node 22, sin dependencias).
+// Uso: node scripts/check.mjs [url] [--reduced] [-v]
+// Requiere Google Chrome instalado y el sitio servido (p. ej. python3 -m http.server 8000).
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+
+const url = process.argv.slice(2).find((a) => !a.startsWith("-")) || "http://127.0.0.1:8000/";
+const reduced = process.argv.includes("--reduced");
+const profile = mkdtempSync(join(tmpdir(), "bz-check-"));
+const port = 9300 + Math.floor(Math.random() * 500);
+
+const chrome = spawn("google-chrome", [
+  "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
+  "--autoplay-policy=no-user-gesture-required",
+  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
+  ...(reduced ? ["--force-prefers-reduced-motion"] : []),
+  "about:blank",
+], { stdio: "ignore" });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let wsUrl;
+for (let i = 0; i < 50 && !wsUrl; i++) {
+  await sleep(200);
+  try {
+    const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    wsUrl = list.find((t) => t.type === "page")?.webSocketDebuggerUrl;
+  } catch {}
+}
+if (!wsUrl) { console.error("No se pudo conectar a Chrome"); chrome.kill(); process.exit(2); }
+
+const ws = new WebSocket(wsUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let id = 0;
+const pending = new Map();
+const errors = [];
+const failed = [];
+ws.addEventListener("message", (ev) => {
+  const msg = JSON.parse(ev.data);
+  if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); return; }
+  if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+  if (msg.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(msg.params.type))
+    errors.push(`${msg.params.type}: ` + msg.params.args.map((a) => a.value ?? a.description).join(" "));
+  if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") errors.push("log: " + msg.params.entry.text + " " + (msg.params.entry.url || ""));
+  if (msg.method === "Network.responseReceived" && msg.params.response.status >= 400) failed.push(`${msg.params.response.status} ${msg.params.response.url}`);
+  if (msg.method === "Network.loadingFailed" && !msg.params.canceled) failed.push(`FAILED ${msg.params.errorText} ${msg.params.requestId}`);
+});
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const evaluate = async (expr) => {
+  const res = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+  if (res.result?.exceptionDetails) throw new Error(res.result.exceptionDetails.exception?.description);
+  return res.result?.result?.value;
+};
+
+const results = [];
+const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
+
+await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable"); await send("Page.enable");
+
+async function load(width, height = 900) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+  await send("Page.navigate", { url });
+  await sleep(3500);
+}
+
+// ---------- Escritorio ----------
+await load(1440);
+
+const videos = await evaluate(`[...document.querySelectorAll("video")].map(v => ({paused: v.paused, muted: v.muted, loop: v.loop, t: v.currentTime, ready: v.readyState}))`);
+if (reduced) {
+  check("videos en pausa (movimiento reducido)", videos.every((v) => v.paused), JSON.stringify(videos));
+} else {
+  check("videos reproduciéndose, mudos y en loop", videos.length === 2 && videos.every((v) => !v.paused && v.muted && v.loop), JSON.stringify(videos));
+}
+
+// Muestras durante 3.5 s (más que la pausa de 2.4 s con la frase completa)
+const samples = [];
+for (let i = 0; i < 12; i++) {
+  samples.push(await evaluate(`document.querySelector(".typewriter__text").textContent`));
+  await sleep(300);
+}
+const distinct = [...new Set(samples)];
+if (reduced) check("texto dinámico fijo en el primer slogan", distinct.length === 1 && distinct[0] === "Renueva tu imagen, estrena felicidad.", JSON.stringify(distinct));
+else check("texto dinámico cambia", distinct.length > 1, JSON.stringify(distinct.slice(0, 4)));
+
+// Recorrer varios slogans
+if (!reduced) {
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) {
+    const t = await evaluate(`document.querySelector(".typewriter__text").textContent`);
+    if (t.endsWith(".")) seen.add(t);
+    await sleep(500);
+  }
+  check("texto dinámico completa varios slogans", seen.size >= 2, [...seen].join(" | "));
+}
+
+await evaluate(`document.querySelector(".brands").scrollIntoView({block: "center"})`);
+await sleep(500);
+const m1 = await evaluate(`getComputedStyle(document.querySelector(".marquee__track")).transform`);
+await sleep(1200);
+const m2 = await evaluate(`getComputedStyle(document.querySelector(".marquee__track")).transform`);
+const dx = (m) => (m === "none" ? 0 : Number(m.split(",")[4]));
+if (reduced) check("marquesina detenida", m1 === m2, `${m1} / ${m2}`);
+else check("marquesina avanza de derecha a izquierda", dx(m2) < dx(m1), `${dx(m1)} → ${dx(m2)}`);
+
+const imgs = await evaluate(`[...document.querySelectorAll("img")].filter(i => i.complete && i.naturalWidth === 0).map(i => i.src)`);
+check("todas las imágenes cargan", imgs.length === 0, imgs.join(", "));
+
+const reveal = await evaluate(`[...document.querySelectorAll(".reveal")].map(e => e.classList.contains("is-visible"))`);
+await evaluate(`document.querySelector(".brand").scrollIntoView({block: "center"})`);
+await sleep(1800);
+const brandOpacity = await evaluate(`getComputedStyle(document.querySelector(".brand__title")).opacity`);
+check("título de marca visible tras aparecer", brandOpacity === "1", `opacity=${brandOpacity}; reveal=${JSON.stringify(reveal)}`);
+
+const active = await evaluate(`[...document.querySelectorAll(".site-nav__link[aria-current=page]")].map(a => a.textContent)`);
+check("enlace activo = HOME", active.length === 1 && active[0] === "HOME", JSON.stringify(active));
+
+const social = await evaluate(`[...document.querySelectorAll(".social-rail a")].map(a => [a.getAttribute("aria-label"), a.href, a.target, a.rel])`);
+const expected = [
+  ["WhatsApp", "https://wa.me/527151201476"],
+  ["Facebook", "https://www.facebook.com/boutiquezepeda17"],
+  ["Instagram", "https://www.instagram.com/boutiquezepeda17/"],
+];
+check("enlaces de redes correctos", expected.every(([l, h], i) => social[i]?.[0] === l && social[i]?.[1] === h && social[i]?.[2] === "_blank" && social[i]?.[3] === "noopener"), JSON.stringify(social));
+
+const rail = await evaluate(`(() => { const r = document.querySelector(".social-rail").getBoundingClientRect(); return {right: Math.round(window.innerWidth - r.right), pos: getComputedStyle(document.querySelector(".social-rail")).position}; })()`);
+check("redes fijas pegadas al borde derecho", rail.right === 0 && rail.pos === "fixed", JSON.stringify(rail));
+
+const scrolled = await evaluate(`document.querySelector(".site-header").classList.contains("is-scrolled")`);
+check("encabezado compacto al hacer scroll", scrolled);
+
+// ---------- Móvil ----------
+await load(390, 844);
+const before = await evaluate(`({vis: getComputedStyle(document.getElementById("menu-principal")).visibility, toggle: getComputedStyle(document.querySelector(".nav-toggle")).display})`);
+await evaluate(`document.querySelector(".nav-toggle").click()`);
+await sleep(700);
+const after = await evaluate(`({vis: getComputedStyle(document.getElementById("menu-principal")).visibility, exp: document.querySelector(".nav-toggle").getAttribute("aria-expanded"), links: [...document.querySelectorAll(".site-nav__link")].map(a => Math.round(a.getBoundingClientRect().height))})`);
+check("menú hamburguesa abre en 390 px", before.toggle === "block" && before.vis === "hidden" && after.vis === "visible" && after.exp === "true", JSON.stringify({ before, after }));
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+await sleep(600);
+const closed = await evaluate(`document.querySelector(".nav-toggle").getAttribute("aria-expanded")`);
+check("Escape cierra el menú", closed === "false", closed);
+
+const overflow = await evaluate(`document.documentElement.scrollWidth - window.innerWidth`);
+check("sin desbordamiento horizontal en móvil", overflow <= 0, `overflow=${overflow}px`);
+
+check("sin errores de consola", errors.length === 0, errors.join("\n"));
+check("sin recursos con error (4xx/5xx)", failed.length === 0, failed.join("\n"));
+
+ws.close();
+chrome.kill();
+await sleep(500);
+try { rmSync(profile, { recursive: true, force: true }); } catch {}
+
+console.log(`\n== ${url}${reduced ? " (prefers-reduced-motion)" : ""}`);
+for (const r of results) console.log(`${r.ok ? "OK  " : "FAIL"} ${r.name}${r.detail && (!r.ok || process.argv.includes("-v")) ? "\n       " + r.detail : ""}`);
+process.exit(results.every((r) => r.ok) ? 0 : 1);
