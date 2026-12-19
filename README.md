@@ -42,6 +42,6 @@ vercel.json         cleanUrls (/catalogos → catalogos.html)
 
 ## Despliegue
 
-Publicado en https://boutique-zepeda-site.vercel.app/ (Vercel, preset "Other", sin comando de build, directorio de salida = raíz). Cada push a `main` se publica.
+Publicado en https://boutique-zepeda.vercel.app/ (Vercel, preset "Other", sin comando de build, directorio de salida = raíz). Cada push a `main` se publica.
 
 No crear una carpeta `public/`: con el preset "Other", Vercel la usaría como directorio de salida.

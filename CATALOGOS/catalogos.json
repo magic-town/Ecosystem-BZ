@@ -1,14 +1,68 @@
 {
-  "descargas": "",
+  "descargas": "https://github.com/magic-town/bz-catalogos/releases/download/",
   "catalogos": [
-    { "proveedor": "Price Shoes", "categoria": "Botas", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Price_Shoes/botas.webp", "pdf": "" },
-    { "proveedor": "Price Shoes", "categoria": "Caballeros", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Price_Shoes/caballeros.webp", "pdf": "" },
-    { "proveedor": "Price Shoes", "categoria": "Importados Fall", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Price_Shoes/fall.webp", "pdf": "" },
-    { "proveedor": "Price Shoes", "categoria": "Urbano", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Price_Shoes/urbano.webp", "pdf": "" },
-    { "proveedor": "Pakar", "categoria": "Bota", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Pakar/bota.webp", "pdf": "" },
-    { "proveedor": "Pakar", "categoria": "Casual", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Pakar/casual.webp", "pdf": "" },
-    { "proveedor": "Pakar", "categoria": "Men", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Pakar/men2.webp", "pdf": "" },
-    { "proveedor": "Pakar", "categoria": "Women", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Pakar/women.webp", "pdf": "" },
-    { "proveedor": "Cklass", "categoria": "Glamour", "temporada": "Otoño-Invierno 2026", "portada": "/CATALOGOS/PORTADAS/Cklass/glamour.webp", "pdf": "" }
+    {
+      "proveedor": "Price Shoes",
+      "categoria": "Botas",
+      "temporada": "2026-2027",
+      "portada": "/CATALOGOS/PORTADAS/Price_Shoes/botas.webp",
+      "pdf": "2026-2027/price-shoes-botas.pdf"
+    },
+    {
+      "proveedor": "Price Shoes",
+      "categoria": "Caballeros",
+      "temporada": "2026-2027",
+      "portada": "/CATALOGOS/PORTADAS/Price_Shoes/caballeros.webp",
+      "pdf": "2026-2027/price-shoes-caballeros.pdf"
+    },
+    {
+      "proveedor": "Price Shoes",
+      "categoria": "Importados Fall",
+      "temporada": "Otoño-Invierno 2026",
+      "portada": "/CATALOGOS/PORTADAS/Price_Shoes/fall.webp",
+      "pdf": "oi-2026/price-shoes-importados-fall.pdf"
+    },
+    {
+      "proveedor": "Price Shoes",
+      "categoria": "Urbano",
+      "temporada": "Otoño-Invierno 2026",
+      "portada": "/CATALOGOS/PORTADAS/Price_Shoes/urbano.webp",
+      "pdf": "oi-2026/price-shoes-urbano.pdf"
+    },
+    {
+      "proveedor": "Pakar",
+      "categoria": "Bota",
+      "temporada": "Otoño-Invierno 2026",
+      "portada": "/CATALOGOS/PORTADAS/Pakar/bota.webp",
+      "pdf": "oi-2026/pakar-bota.pdf"
+    },
+    {
+      "proveedor": "Pakar",
+      "categoria": "Casual",
+      "temporada": "Otoño-Invierno 2026",
+      "portada": "/CATALOGOS/PORTADAS/Pakar/casual.webp",
+      "pdf": "oi-2026/pakar-casual.pdf"
+    },
+    {
+      "proveedor": "Pakar",
+      "categoria": "Men Tomo 2",
+      "temporada": "Otoño-Invierno 2026",
+      "portada": "/CATALOGOS/PORTADAS/Pakar/men2.webp",
+      "pdf": "oi-2026/pakar-men-tomo-2.pdf"
+    },
+    {
+      "proveedor": "Pakar",
+      "categoria": "Women",
+      "temporada": "Otoño-Invierno 2026",
+      "portada": "/CATALOGOS/PORTADAS/Pakar/women.webp",
+      "pdf": "oi-2026/pakar-women.pdf"
+    },
+    {
+      "proveedor": "Cklass",
+      "categoria": "Glamour",
+      "temporada": "Otoño-Invierno 2026",
+      "portada": "/CATALOGOS/PORTADAS/Cklass/glamour.webp",
+      "pdf": ""
+    }
   ]
 }

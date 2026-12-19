@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Sitio web de **Boutique Zepeda** (tienda de ropa en Mineral de Angangueo, Michoacán). **Qué está hecho, qué falta y en qué orden: [`docs/ESTADO.md`](docs/ESTADO.md). Léelo primero y actualízalo al terminar cada iteración.**
 
 - Stack: **HTML/CSS/JS puro, sin build ni dependencias**. Hoy existen `index.html` (HOME) y `catalogos.html`; las otras 3 páginas están pendientes.
-- Despliegue: **Vercel** (plan gratuito) en https://boutique-zepeda-site.vercel.app/, preset "Other" sin build; cada push a `main` se publica. `vercel.json` activa `cleanUrls` y `.vercelignore` excluye la documentación y `scripts/`.
+- Despliegue: **Vercel** (plan gratuito) en https://boutique-zepeda.vercel.app/, preset "Other" sin build; cada push a `main` se publica. `vercel.json` activa `cleanUrls` y `.vercelignore` excluye la documentación y `scripts/`.
 - **No crear una carpeta `public/`**: con el preset "Other", Vercel la toma como directorio de salida y dejaría de publicar el resto del sitio. Los recursos van en las carpetas por página (`HOME/`, `CATALOGOS/`…).
 - Metadatos para compartir (Open Graph y Twitter) en el `<head>` con URLs absolutas al dominio de Vercel. La imagen es `HOME/miniatura.jpg` (JPG, porque WhatsApp y Facebook no siempre aceptan WebP).
 - Remoto: https://github.com/magic-town/boutique-zepeda-site
@@ -33,7 +33,7 @@ node scripts/check.mjs --reduced     # las mismas pruebas con prefers-reduced-mo
 - `css/styles.css` y `js/main.js` son compartidos por todas las páginas. Los tokens están en `:root` y deben coincidir con `DESIGN.md`.
 - No hay sistema de plantillas: el `<head>`, el encabezado, el menú y el bloque de redes de `index.html` se **copian** en cada página nueva. Un cambio en esos bloques se replica en todos los `.html`. La imagen de encabezado de cada página va en la variable `--header-bg` del atributo `style` de `<header>`.
 - `js/main.js` marca el enlace activo comparando `location.pathname` normalizado con el `href` del menú. Por eso los enlaces usan rutas limpias (`/catalogos`, `/acerca`, `/servicios`, `/contacto`) y los archivos deben llamarse `catalogos.html`, `acerca.html`, `servicios.html` y `contacto.html`.
-- Las tarjetas de Catálogos se generan desde `CATALOGOS/catalogos.json` con `renderCatalogs()` en `main.js`: el enlace de descarga es `descargas + pdf`, y sin ambos el botón queda en "Próximamente". Para cambiar de temporada se edita el JSON, no el HTML.
+- Las tarjetas de Catálogos se generan desde `CATALOGOS/catalogos.json` con `renderCatalogs()` en `main.js`: el enlace de descarga es `descargas + pdf`, y sin ambos el botón queda en "Próximamente". El JSON lo actualiza `fase_3/publicar.py` del repositorio `books-label`; `pdf` incluye la etiqueta del release (`oi-2026/pakar-bota.pdf`).
 - La clase `js` se agrega a `<html>` con un script en línea en el `<head>`; las animaciones `.reveal` solo ocultan el contenido si esa clase existe.
 - Toda animación debe respetar `prefers-reduced-motion`: lo cubren el bloque al final de `styles.css` y `applyVideoMotion` y `startTypewriter` en `main.js`.
 
@@ -64,5 +64,5 @@ Contacto no tiene imagen de encabezado: se usa la paleta definida.
   - Instagram: https://www.instagram.com/boutiquezepeda17/
 - **Pie de página solo en HOME** (Catálogos lo excluye de forma explícita). Datos: Nacional 14, col. Centro, Mineral de Angangueo, 61410 · WhatsApp 7151201476 · boutiquezepeda@gmail.com.
 - **Formulario de Contacto** con longitudes máximas: Nombre 38, email 20, WhatsApp 12 (opcional), Comentarios 80, más la nota de privacidad de `INIT.md`.
-- **Catálogos PDF fuera del repo**: hay unos 40 catálogos por temporada, 2 temporadas al año, de 10 a 320 MiB cada uno. No hacer commit de los PDF (GitHub rechaza archivos de más de 100 MiB y Vercel no está pensado para servirlos). Se hospedan en GitHub Releases de un repositorio aparte (`boutique-zepeda-catalogos`, pendiente de crear), y cada portada enlaza a la descarga de su catálogo mediante `catalogos.json`.
+- **Catálogos PDF fuera del repo**: hay unos 40 catálogos por temporada, 2 temporadas al año, de 10 a 320 MiB cada uno. No hacer commit de los PDF (GitHub rechaza archivos de más de 100 MiB y Vercel no está pensado para servirlos). Se hospedan en GitHub Releases de un repositorio aparte (`magic-town/bz-catalogos`, público: nunca subir ahí originales ni listas de precios del proveedor), y cada portada enlaza a la descarga de su catálogo mediante `catalogos.json`.
 - Los textos fijos (slogans del hero, bienvenida, historia del Cine Palacio) están literales en `INIT.md`; usar esos textos sin reescribirlos, salvo donde `INIT.md` pide redactar (Angangueo, Servicios).

@@ -128,12 +128,21 @@ async function homeChecks() {
 // ================= Catálogos =================
 async function catalogChecks() {
   await load(1440);
+  const data = await (await fetch(new URL("/CATALOGOS/catalogos.json", url))).json();
   const groups = await evaluate(`[...document.querySelectorAll(".catalog-group")].map(g => [g.id, g.querySelectorAll(".catalog-card").length, g.hidden])`);
-  check("tarjetas agrupadas por proveedor (4, 4, 1)", JSON.stringify(groups) === JSON.stringify([["price-shoes", 4, false], ["pakar", 4, false], ["cklass", 1, false]]), JSON.stringify(groups));
+  const expectedGroups = [["price-shoes", "Price Shoes"], ["pakar", "Pakar"], ["cklass", "Cklass"]].map(([id, p]) => {
+    const n = data.catalogos.filter((c) => c.proveedor === p).length;
+    return [id, n, n === 0];
+  });
+  check("tarjetas agrupadas por proveedor", JSON.stringify(groups) === JSON.stringify(expectedGroups), JSON.stringify(groups));
 
   const cards = await evaluate(`[...document.querySelectorAll(".catalog-card")].map(c => ({t: c.querySelector(".catalog-card__title")?.textContent, s: c.querySelector(".catalog-card__season")?.textContent, alt: c.querySelector("img")?.alt, btn: c.querySelector(".catalog-card__btn")?.textContent, href: c.querySelector(".catalog-card__btn")?.getAttribute("href")}))`);
-  check("cada tarjeta muestra categoría, temporada y portada con alt", cards.length === 9 && cards.every((c) => c.t && c.s && c.alt?.startsWith("Catálogo ")), JSON.stringify(cards.slice(0, 2)));
-  check("sin PDF: botones \"Próximamente\" sin enlace", cards.every((c) => c.btn === "Próximamente" && c.href === null), JSON.stringify(cards.map((c) => c.btn)));
+  check("cada tarjeta muestra categoría, temporada y portada con alt", cards.length > 0 && cards.every((c) => c.t && c.s && c.alt?.startsWith("Catálogo ")), JSON.stringify(cards.slice(0, 2)));
+  const order = ["Price Shoes", "Pakar", "Cklass"].flatMap((p) => data.catalogos.filter((c) => c.proveedor === p));
+  const buttonOk = (c, i) => (data.descargas && order[i].pdf
+    ? c.btn === "Descargar PDF" && c.href === data.descargas + order[i].pdf
+    : c.btn === "Próximamente" && c.href === null);
+  check("botones según el JSON: con PDF descargan, sin PDF \"Próximamente\"", cards.length === order.length && cards.every(buttonOk), JSON.stringify(cards.map((c) => [c.btn, c.href])));
 
   // Recorrer la página para cargar las portadas diferidas y mostrar las tarjetas
   for (const id of ["price-shoes", "pakar", "cklass"]) {
@@ -141,7 +150,7 @@ async function catalogChecks() {
     await sleep(900);
   }
   const covers = await evaluate(`[...document.querySelectorAll(".catalog-card img")].filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.src)`);
-  check("las 9 portadas cargan", covers.length === 0, covers.join(", "));
+  check("las portadas cargan", covers.length === 0, covers.join(", "));
   const hidden = await evaluate(`[...document.querySelectorAll(".catalog-card")].filter(c => getComputedStyle(c).opacity !== "1").length`);
   check("tarjetas visibles tras aparecer", hidden === 0, `ocultas=${hidden}`);
 
