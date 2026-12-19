@@ -22,12 +22,28 @@ _Última actualización: 2026-12-18_
 - Descarga: el enlace es `descargas + pdf`. Mientras alguno de los dos esté vacío, el botón dice "Próximamente". Tienen PDF las 8 tarjetas de Price Shoes y Pakar; Cklass Glamour todavía no.
 - Publicación: `fase_3/publicar.py` del repositorio `books-label` sube el PDF final a los releases de `magic-town/bz-catalogos`, comprueba el enlace y actualiza el JSON. Si el catálogo es nuevo, también genera su portada desde la página 1. Después se hace commit y push de este repositorio.
 
+### Acerca de nosotros (`acerca.html`): MVP
+
+- "Mineral de Angangueo": texto breve (minería, Pueblo Mágico, monarca y UNESCO) y galería de 3 imágenes: `tio.webp`, `simon.webp` y `palacio.webp`.
+- "Familia Zepeda: Cine Palacio y Centro Social": texto literal de `INIT.md` con `cine_palacio.webp`.
+
+### Servicios (`servicios.html`): MVP con texto genérico
+
+- 4 tarjetas: línea de crédito, plan de pagos, entrega a domicilio y formas de pago. No prometen montos, plazos, costos ni zonas. Cierra con un botón a WhatsApp.
+
+### Contacto (`contacto.html`): MVP con envío provisional
+
+- Encabezado con degradado de la paleta, tarjetas con los datos de la tienda y formulario "Déjanos tus comentarios".
+- Límites: Nombre 38, email 60, WhatsApp 12 (opcional), Comentarios 80.
+- **Envío provisional con FormSubmit** hacia `boutiquezepeda@gmail.com`: `setupContactForm()` en `js/main.js` usa `fetch`; sin JavaScript se hace el POST normal. Solo confirma si FormSubmit responde `success: true`; si falla, conserva lo escrito y ofrece WhatsApp.
+
 ### Despliegue
 
 - Publicado en **https://boutique-zepeda.vercel.app/** (Vercel, preset "Other", sin build, raíz `./`). Cada push a `main` se publica.
 - Comprobado en producción: `/` responde 200, y `INIT.md` y `scripts/` responden 404 gracias a `.vercelignore`.
 - **No crear una carpeta `public/`**: con el preset "Other", Vercel la usa como directorio de salida y publicaría solo su contenido.
 - Verificado con `node scripts/check.mjs` (normal y `--reduced`): todas las pruebas pasan, y se revisaron capturas a 1440 px y a 390 px.
+- El usuario confirmó (2026-12-18) que el celular y Vercel están alineados con los despliegues.
 
 ### Cimientos para las demás páginas
 
@@ -46,17 +62,25 @@ _Última actualización: 2026-12-18_
 | Footer solo en HOME | Lo pide `INIT.md` |
 | Catálogos PDF en **GitHub Releases** de `magic-town/bz-catalogos`, un release por temporada (`oi-2026`, `2026-2027`) | Gratis, admite archivos de menos de 2 GiB, sin límite de tamaño total ni de ancho de banda (documentación de GitHub, diciembre de 2026), y no ocupa espacio del repo ni de Vercel |
 | El sitio es el **único canal** para repartir catálogos | En WhatsApp se comparte siempre `https://boutique-zepeda.vercel.app/catalogos` |
+| Email del formulario: 60 caracteres, no los 20 de `INIT.md` | Con 20 quedan fuera muchos correos reales (el de la tienda tiene 24). Lo eligió el usuario |
+| Formulario con FormSubmit, **provisional** | Gratis y sin servidor. Lo eligió el usuario para salir del paso; ver Pendientes |
 | Las tarjetas de Catálogos salen de un JSON | Unos 40 catálogos por temporada, 2 veces al año: se actualiza una lista, no el HTML |
 
 ## Pendientes
 
-Los enlaces del menú a las 3 páginas restantes (Acerca de nosotros, Servicios y Contacto) **dan 404** hasta que se construyan.
+Las 5 páginas del menú ya están construidas.
 
-1. **Publicar el resto de los catálogos vigentes** con `fase_3/publicar.py` (en `books-label`), incluido Cklass Glamour cuando esté etiquetado. En `envy` falta instalar `gh` e iniciar sesión.
-2. **Acerca de nosotros** (`acerca.html`): encabezado `ABOUT_US/encabezado.webp`. Bloque "Mineral de Angangueo" (texto breve por redactar, y **faltan 3 imágenes** turísticas de Angangueo, que no están en el repo) y bloque "Familia Zepeda: Cine Palacio y Centro Social", con el texto literal de `INIT.md` y `ABOUT_US/cine_palacio.webp`.
-3. **Servicios** (`servicios.html`): encabezado `SERVICES/encabezado.webp`. Texto genérico sobre crédito, plan de pagos, entrega a domicilio y formas de pago.
-4. **Contacto** (`contacto.html`): encabezado con la paleta, sin imagen. Datos de contacto y formulario con `maxlength` (38/20/12/80). **Falta decidir a dónde se envía el formulario**: el sitio es estático, así que necesita un servicio de formularios gratuito o una función serverless de Vercel.
-5. **Revisar en un celular real** el sitio publicado: autoplay en iOS y rendimiento de los videos. Comprobar la miniatura con el Sharing Debugger de Facebook (https://developers.facebook.com/tools/debug/) y pegando el enlace en WhatsApp. Si se cambia la imagen, conviene renombrarla, porque WhatsApp y Facebook la guardan en caché.
+1. **Publicar el resto de los catálogos vigentes** con `fase_3/publicar.py` (en `books-label`), incluido Cklass Glamour cuando esté etiquetado. `gh` ya está instalado en `envy`.
+2. **Activar FormSubmit.** Enviar un mensaje de prueba desde https://boutique-zepeda.vercel.app/contacto y abrir el enlace de activación que llega a `boutiquezepeda@gmail.com`. Hasta entonces los comentarios no llegan al correo.
+3. **Formalizar un endpoint seguro para el formulario.** Hoy nombre, correo y WhatsApp de los clientes pasan por FormSubmit, un tercero gratuito sin contrato ni garantías. Opción prevista: una función de Vercel (`api/`) con un servicio de correo, que incluya:
+   - validación y límites en el servidor (los `maxlength` del navegador se pueden saltar);
+   - límite de envíos y protección contra spam;
+   - claves en variables de entorno de Vercel, nunca en el repositorio;
+   - aviso de privacidad publicado.
+
+   Al cambiarlo, actualizar `action` y `data-ajax` en `contacto.html`, la comprobación de la respuesta en `setupContactForm()` y la prueba "destino del formulario".
+4. **Textos definitivos de Servicios**: requisitos de crédito, planes, cobertura de entrega y formas de pago aceptadas.
+5. **Publicación**:
    - Plan Hobby de Vercel: verificar si sus términos permiten un sitio comercial. Si no, una alternativa gratuita es Cloudflare Pages, sin cambios en el código.
    - Si se usa un dominio propio, actualizar las URLs absolutas de `og:url`, `og:image`, `twitter:image` y `canonical` en cada página.
 6. Opcionales:
@@ -65,11 +89,11 @@ Los enlaces del menú a las 3 páginas restantes (Acerca de nosotros, Servicios 
 
 ## Orden sugerido
 
-Publicar el resto de los catálogos (en cualquier momento) → Acerca de nosotros (conseguir las 3 imágenes) → Servicios → Contacto (decidir el envío del formulario) → revisión en un celular real y optimización de videos.
+Activar FormSubmit (justo después del deploy) → formalizar el endpoint seguro → publicar el resto de los catálogos (en cualquier momento) → textos definitivos de Servicios → optimización de videos.
 
 ## Cómo retomar
 
 1. Leer este archivo, `DESIGN.md` y la sección correspondiente de `INIT.md`.
-2. Partir de `catalogos.html` (ya sin footer) o de `index.html`: copiar el `<head>`, el encabezado (cambiando `--header-bg`) y el bloque de redes; quitar el footer.
-3. Agregar los estilos nuevos de la página en `css/styles.css` y extender `scripts/check.mjs` si hace falta.
+2. Para una página nueva, partir de `catalogos.html` (ya sin footer): copiar el `<head>`, el encabezado (cambiando `--header-bg`) y el bloque de redes; quitar el footer.
+3. Agregar los estilos nuevos de la página en `css/styles.css` y agregar la página y sus pruebas en `scripts/check.mjs` (`pages` y `suites`).
 4. Al terminar, actualizar este archivo.

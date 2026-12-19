@@ -26,15 +26,18 @@ node scripts/check.mjs --reduced  # con prefers-reduced-motion
 node scripts/check.mjs -v         # con detalle de cada prueba
 ```
 
-Revisan, en Chrome sin ventana, el HOME y Catálogos: que no haya errores de consola ni recursos 4xx, el menú (también el móvil), los enlaces de redes, el encabezado y que no haya desbordamiento horizontal en móvil. En el HOME, además: videos, texto dinámico y marquesina. En Catálogos: tarjetas por proveedor, portadas y botones de descarga. Localmente, Catálogos se abre en http://localhost:8000/catalogos.html (el servidor de Python no aplica `cleanUrls`).
+Revisan, en Chrome sin ventana, las 5 páginas: que no haya errores de consola ni recursos 4xx, el menú (también el móvil), los enlaces de redes, el encabezado y que no haya desbordamiento horizontal en móvil. En el HOME, además: videos, texto dinámico y marquesina. En Catálogos: tarjetas por proveedor, portadas y botones de descarga. En Acerca y Servicios: imágenes y contenido. En Contacto: límites y estados del formulario, con el envío simulado. Localmente, las páginas se abren con `.html`, por ejemplo http://localhost:8000/catalogos.html (el servidor de Python no aplica `cleanUrls`).
 
 ## Estructura
 
 ```
 index.html          HOME
 catalogos.html      Catálogos (tarjetas generadas desde CATALOGOS/catalogos.json)
+acerca.html         Acerca de nosotros
+servicios.html      Servicios
+contacto.html       Contacto (formulario con FormSubmit, provisional)
 css/styles.css      tokens + componentes compartidos + secciones
-js/main.js          menú, enlace activo, texto dinámico, marquesina, tarjetas de catálogos, apariciones, movimiento reducido
+js/main.js          menú, enlace activo, texto dinámico, marquesina, tarjetas de catálogos, formulario, apariciones, movimiento reducido
 HOME/ CATALOGOS/ ABOUT_US/ SERVICES/   recursos por página (miniatura para compartir: HOME/miniatura.jpg)
 vercel.json         cleanUrls (/catalogos → catalogos.html)
 .vercelignore       excluye documentación y scripts del despliegue

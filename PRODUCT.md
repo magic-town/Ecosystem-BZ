@@ -21,9 +21,9 @@ Clientas y clientes de Angangueo y la región, además de visitantes que llegan 
 |---|---|---|
 | HOME | `/` | Hero en video con slogans dinámicos, video de marca con "Boutique Zepeda · Angangueo, Michoacán", bienvenida, marquesina de marcas y footer con datos de contacto |
 | Catálogos | `/catalogos` | Portadas agrupadas por proveedor; cada una lleva a la descarga del PDF completo. Sin footer |
-| Acerca de nosotros | `/acerca` | Mineral de Angangueo (turismo, historia minera, biosfera de la monarca, UNESCO) y Familia Zepeda: Cine Palacio y centro social |
-| Servicios | `/servicios` | Línea de crédito, plan de pagos, entrega a domicilio y formas de pago (módulo en construcción) |
-| Contacto | `/contacto` | Datos de contacto y formulario "Déjanos tus comentarios" |
+| Acerca de nosotros | `/acerca` | Mineral de Angangueo (turismo, historia minera, biosfera de la monarca, UNESCO) y Familia Zepeda: Cine Palacio y centro social. Sin footer |
+| Servicios | `/servicios` | Línea de crédito, plan de pagos, entrega a domicilio y formas de pago (texto genérico; faltan los detalles de cada servicio). Sin footer |
+| Contacto | `/contacto` | Datos de contacto y formulario "Déjanos tus comentarios". Sin footer |
 
 ## Datos de la tienda
 
@@ -37,6 +37,6 @@ Clientas y clientes de Angangueo y la región, además de visitantes que llegan 
 
 - Hosting gratuito (Vercel).
 - Catálogos: unos 40 PDF por temporada, 2 temporadas al año, de 10 a 320 MiB cada uno. No caben en el repositorio ni en Vercel; necesitan un hosting gratuito aparte (ver `docs/ESTADO.md`).
-- Formulario de contacto: Nombre (38), email (20), WhatsApp (12, opcional), Comentarios (80). Nota: "Solo usamos tu correo para atender tu solicitud, no enviamos spam ni suscripciones."
+- Formulario de contacto: Nombre (38), email (60; `INIT.md` pedía 20, pero deja fuera correos reales), WhatsApp (12, opcional), Comentarios (80). Nota: "Solo usamos tu correo para atender tu solicitud, no enviamos spam ni suscripciones." Envío provisional con FormSubmit; falta formalizar un endpoint seguro (ver `docs/ESTADO.md`).
 
 La especificación original completa está en `INIT.md`.

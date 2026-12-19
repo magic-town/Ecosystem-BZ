@@ -257,6 +257,60 @@
   }
   renderCatalogs();
 
+  /* ---- Formulario de Contacto: envío provisional con FormSubmit (ver docs/ESTADO.md) ---- */
+  function setupContactForm() {
+    var form = document.querySelector("form[data-ajax]");
+    if (!form || !window.fetch || !window.FormData) return; // queda el POST normal
+    var button = form.querySelector('[type="submit"]');
+    var status = form.querySelector(".contact-form__status");
+    var label = button.textContent;
+
+    function show(text, state) {
+      status.className = "contact-form__status" + (state ? " " + state : "");
+      status.textContent = text;
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = "Enviando…";
+      show("", "");
+
+      fetch(form.dataset.ajax, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new FormData(form)
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          // FormSubmit responde 200 también cuando rechaza: solo cuenta success
+          if (String(data.success) !== "true") throw new Error(data.message);
+          form.reset();
+          show("¡Gracias! Recibimos tus comentarios y te responderemos pronto.", "is-ok");
+        })
+        .catch(function () {
+          // Se conserva lo escrito para reintentar
+          show("No pudimos enviar tus comentarios. Inténtalo de nuevo o escríbenos por ", "is-error");
+          var link = document.createElement("a");
+          link.href = "https://wa.me/527151201476";
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "WhatsApp";
+          status.appendChild(link);
+          status.appendChild(document.createTextNode("."));
+        })
+        .then(function () {
+          button.disabled = false;
+          button.textContent = label;
+        });
+    });
+  }
+  setupContactForm();
+
   /* ---- Reaccionar si cambia la preferencia de movimiento ---- */
   var onMotionChange = function () {
     applyVideoMotion();

@@ -1,6 +1,6 @@
 // Pruebas del sitio con Chrome headless vía CDP (Node 22, sin dependencias).
 // Uso: node scripts/check.mjs [url] [--reduced] [-v]
-// Sin url prueba todas las páginas construidas; con url, solo esa (HOME o Catálogos según la ruta).
+// Sin url prueba todas las páginas construidas; con url, solo esa (las pruebas dependen de la ruta).
 // Requiere Google Chrome instalado y el sitio servido (p. ej. python3 -m http.server 8000).
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 const arg = process.argv.slice(2).find((a) => !a.startsWith("-"));
 const origin = "http://127.0.0.1:8000";
 // El servidor local de Python no aplica cleanUrls: las páginas se piden con .html
-const pages = arg ? [arg] : [`${origin}/`, `${origin}/catalogos.html`];
+const pages = arg ? [arg] : ["/", "/catalogos.html", "/acerca.html", "/servicios.html", "/contacto.html"].map((p) => origin + p);
 const reduced = process.argv.includes("--reduced");
 const profile = mkdtempSync(join(tmpdir(), "bz-check-"));
 const port = 9300 + Math.floor(Math.random() * 500);
@@ -154,9 +154,6 @@ async function catalogChecks() {
   const hidden = await evaluate(`[...document.querySelectorAll(".catalog-card")].filter(c => getComputedStyle(c).opacity !== "1").length`);
   check("tarjetas visibles tras aparecer", hidden === 0, `ocultas=${hidden}`);
 
-  const footer = await evaluate(`document.querySelectorAll("footer").length`);
-  check("sin pie de página", footer === 0, `footer=${footer}`);
-
   // El ancla de un proveedor no queda bajo el encabezado fijo
   await evaluate(`window.scrollTo({top: 0, behavior: "instant"}); document.querySelector('.catalogs-nav a[href="#pakar"]').click()`);
   await sleep(1500);
@@ -168,11 +165,94 @@ async function catalogChecks() {
   check("2 columnas en 390 px", cols === 2, `columnas=${cols}`);
 }
 
+// Recorre los bloques .reveal y comprueba que todos quedan visibles
+async function revealChecks() {
+  const total = await evaluate(`document.querySelectorAll(".reveal").length`);
+  for (let i = 0; i < total; i++) {
+    await evaluate(`document.querySelectorAll(".reveal")[${i}].scrollIntoView({block: "center", behavior: "instant"})`);
+    await sleep(300);
+  }
+  await sleep(1000);
+  const hidden = await evaluate(`[...document.querySelectorAll(".reveal")].filter(e => getComputedStyle(e).opacity !== "1").length`);
+  check("bloques visibles tras aparecer", total > 0 && hidden === 0, `total=${total} ocultos=${hidden}`);
+}
+
+// ================= Acerca de nosotros =================
+async function aboutChecks() {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    await load(width, height);
+    await revealChecks();
+    const imgs = await evaluate(`[...document.querySelectorAll("main img")].map(i => ({src: i.getAttribute("src"), ok: i.complete && i.naturalWidth > 0, alt: i.alt.length > 0, w: Math.round(i.getBoundingClientRect().width), h: Math.round(i.getBoundingClientRect().height)}))`);
+    check(`las 4 imágenes cargan, con alt y tamaño, a ${width} px`, imgs.length === 4 && imgs.every((i) => i.ok && i.alt && i.w > 200 && i.h > 120), JSON.stringify(imgs));
+  }
+  const titles = await evaluate(`[...document.querySelectorAll("main h2")].map(h => h.textContent)`);
+  check("dos bloques: Angangueo y Familia Zepeda", titles.length === 2 && titles[0] === "Mineral de Angangueo" && titles[1].startsWith("Familia Zepeda"), JSON.stringify(titles));
+}
+
+// ================= Servicios =================
+async function servicesChecks() {
+  await load(1440);
+  await revealChecks();
+  const cards = await evaluate(`[...document.querySelectorAll(".service-card")].map(c => [c.querySelector("h2").textContent, c.querySelector("p").textContent.length > 20, !!c.querySelector("svg")])`);
+  check("4 servicios con icono y texto", JSON.stringify(cards.map((c) => c[0])) === JSON.stringify(["Línea de crédito", "Plan de pagos", "Entrega a domicilio", "Formas de pago"]) && cards.every((c) => c[1] && c[2]), JSON.stringify(cards));
+  const cta = await evaluate(`document.querySelector(".services__note .btn").href`);
+  check("botón a WhatsApp", cta === "https://wa.me/527151201476", cta);
+}
+
+// ================= Contacto =================
+// fetch se sustituye en la página: las pruebas nunca envían nada a FormSubmit
+async function contactChecks() {
+  await load(1440);
+  const fields = await evaluate(`[...document.querySelectorAll(".field input, .field textarea")].map(f => [f.name, f.maxLength, f.required, f.labels.length])`);
+  const expected = [["nombre", 38, true, 1], ["email", 60, true, 1], ["whatsapp", 12, false, 1], ["comentarios", 80, true, 1]];
+  check("campos con límite, obligatorios y etiqueta", JSON.stringify(fields) === JSON.stringify(expected), JSON.stringify(fields));
+
+  const target = await evaluate(`(() => { const f = document.querySelector("form"); return [f.action, f.method, f.dataset.ajax]; })()`);
+  check("destino del formulario", target[0] === "https://formsubmit.co/boutiquezepeda@gmail.com" && target[1] === "post" && target[2] === "https://formsubmit.co/ajax/boutiquezepeda@gmail.com", JSON.stringify(target));
+
+  await evaluate(`window.__calls = []; window.fetch = (url, opts) => { window.__calls.push({url, data: Object.fromEntries(opts.body)}); return window.__reply(); }; 0`);
+  const reply = (body, status = 200) => evaluate(`window.__reply = () => Promise.resolve(new Response(${JSON.stringify(JSON.stringify(body))}, {status: ${status}})); 0`);
+  const submit = async () => { await evaluate(`document.querySelector("form [type=submit]").click()`); await sleep(400); };
+  const state = () => evaluate(`({calls: window.__calls.length, cls: document.querySelector(".contact-form__status").className, text: document.querySelector(".contact-form__status").textContent, link: document.querySelector(".contact-form__status a")?.href, nombre: document.getElementById("nombre").value, btn: document.querySelector("form [type=submit]").textContent, disabled: document.querySelector("form [type=submit]").disabled})`);
+
+  await reply({ success: "true" });
+  await submit();
+  let s = await state();
+  check("vacío no se envía", s.calls === 0 && s.text === "", JSON.stringify(s));
+
+  await evaluate(`document.getElementById("nombre").value = "Prueba"; document.getElementById("email").value = "prueba@example.com"; document.getElementById("comentarios").value = "Hola"; 0`);
+  const failures = [["rechazo del servicio", { success: "false", message: "x" }, 200], ["error 500", {}, 500]];
+  for (const [name, body, status] of failures) {
+    await reply(body, status);
+    await submit();
+    s = await state();
+    check(`${name}: avisa, ofrece WhatsApp y conserva lo escrito`, s.cls.includes("is-error") && s.link === "https://wa.me/527151201476" && s.nombre === "Prueba" && s.btn === "Enviar" && !s.disabled, JSON.stringify(s));
+  }
+  await evaluate(`window.__reply = () => Promise.reject(new TypeError("sin red")); 0`);
+  await submit();
+  s = await state();
+  check("sin red: avisa y conserva lo escrito", s.cls.includes("is-error") && s.nombre === "Prueba" && !s.disabled, JSON.stringify(s));
+
+  await evaluate(`window.__reply = () => new Promise((r) => { window.__finish = () => r(new Response('{"success":"true"}')); }); 0`);
+  await submit();
+  s = await state();
+  check("muestra \"Enviando…\" con el botón bloqueado", s.btn === "Enviando…" && s.disabled, JSON.stringify(s));
+  await evaluate(`window.__finish()`);
+  await sleep(300);
+  s = await state();
+  const last = await evaluate(`window.__calls.at(-1)`);
+  check("éxito: confirma y limpia el formulario", s.cls.includes("is-ok") && s.nombre === "" && s.btn === "Enviar" && !s.disabled, JSON.stringify(s));
+  check("envía los datos al endpoint", last.url === target[2] && last.data.nombre === "Prueba" && last.data.email === "prueba@example.com" && last.data.comentarios === "Hola" && last.data._honey === "", JSON.stringify(last));
+}
+
 // ================= Comunes a todas las páginas =================
 async function commonChecks(label) {
   await load(1440);
   const active = await evaluate(`[...document.querySelectorAll(".site-nav__link[aria-current=page]")].map(a => a.textContent)`);
   check(`enlace activo = ${label}`, active.length === 1 && active[0] === label, JSON.stringify(active));
+
+  const footer = await evaluate(`document.querySelectorAll("footer").length`);
+  check(label === "HOME" ? "con pie de página" : "sin pie de página", footer === (label === "HOME" ? 1 : 0), `footer=${footer}`);
 
   const social = await evaluate(`[...document.querySelectorAll(".social-rail a")].map(a => [a.getAttribute("aria-label"), a.href, a.target, a.rel])`);
   const expected = [
@@ -217,13 +297,20 @@ async function commonChecks(label) {
   check("sin desbordamiento horizontal en móvil", overflow <= 0, `overflow=${overflow}px`);
 }
 
+const suites = {
+  "/": ["HOME", homeChecks],
+  "/catalogos": ["Catálogos", catalogChecks],
+  "/acerca": ["Acerca de nosotros", aboutChecks],
+  "/servicios": ["Servicios", servicesChecks],
+  "/contacto": ["Contacto", contactChecks],
+};
+
 for (url of pages) {
   errors.length = 0;
   failed.length = 0;
-  const isCatalog = new URL(url).pathname.startsWith("/catalogos");
-  if (isCatalog) await catalogChecks();
-  else await homeChecks();
-  await commonChecks(isCatalog ? "Catálogos" : "HOME");
+  const [label, pageChecks] = suites[new URL(url).pathname.replace(/(index)?\.html$/, "")] ?? suites["/"];
+  await pageChecks();
+  await commonChecks(label);
   check("sin errores de consola", errors.length === 0, errors.join("\n"));
   check("sin recursos con error (4xx/5xx)", failed.length === 0, failed.join("\n"));
 }

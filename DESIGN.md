@@ -45,10 +45,21 @@ Copiar el bloque HTML de `index.html` tal cual. Están marcados con comentarios.
 - **Tarjeta de catálogo** (`.catalog-card`): fondo blanco, borde dorado tenue, radio de 18 px y `--shadow`. Portada en un recuadro 3:4 con `object-fit: contain` sobre un degradado petróleo muy claro, para no recortar portadas de proporciones distintas. Debajo, la categoría (serif), la temporada (mayúsculas en `--teal-400`) y el botón. Se eleva al pasar el cursor (solo con `hover`) y aparece con `.reveal`.
 - **Botón** (`.btn`): píldora dorada con texto petróleo en mayúsculas. `.is-disabled` ("Próximamente"): transparente, con borde punteado y texto atenuado.
 
+## Componentes de Acerca, Servicios y Contacto
+
+- **Introducción** (`.page-intro`, `.page-intro__lead`) y **título de sección** (`.section-title`): comparten estilos con los de Catálogos.
+- **Galería** (`.gallery`): una imagen grande y dos apiladas, con pie en itálica sobre un degradado petróleo. Una columna en 860 px o menos.
+- **Familia Zepeda** (`.family__grid`): imagen vertical 4:5 alineada arriba, para conservar la marquesina del cine, junto al texto. En móvil, la imagen va primero.
+- **Tarjeta de servicio** (`.service-card`): fondo blanco, borde dorado tenue e icono SVG de línea en un círculo petróleo.
+- **Tarjeta de contacto** (`.contact-card`): fondo `--teal-900`, etiqueta dorada y filete dorado inferior.
+- **Formulario** (`.contact-form__card`, `.field`): etiquetas siempre visibles, campos marfil y texto de 16 px para que iOS no haga zoom. El estado (`.contact-form__status`) usa `.is-ok` (petróleo) o `.is-error` (`#A3271F`).
+- **Encabezado de Contacto**: sin imagen; `--header-bg` es un degradado `--teal-400` → `--teal-700` → `--teal-900`.
+- En 600 px o menos, el texto largo deja 2 rem a la derecha para no quedar debajo de los botones de redes.
+
 ## Movimiento
 
 - Curva de animación: `--ease: cubic-bezier(.22, .61, .36, 1)`.
-- Aparición al entrar en pantalla: clase `.reveal` → `.is-visible` (IntersectionObserver, umbral 0.3), con desenfoque y opacidad que se resuelven.
+- Aparición al entrar en pantalla: clase `.reveal` → `.is-visible` (IntersectionObserver, umbral 0.3), con desenfoque y opacidad que se resuelven. Para bloques sencillos, `.fade-up.reveal` (opacidad y 16 px de subida).
 - Videos: `autoplay muted loop playsinline`, con un poster `.webp` del primer fotograma.
 - Marquesina: velocidad constante de 38 px/s (`MARQUEE_SPEED` en `main.js`); `setupMarquee` clona logos hasta cubrir el ancho de la ventana más una vuelta, para que no quede hueco en pantallas anchas. Se pausa al pasar el ratón solo en dispositivos con `hover`.
 - **`prefers-reduced-motion`**: videos en pausa con su poster, texto dinámico fijo, marquesina detenida y sin desenfoques. Es obligatorio en cualquier animación nueva.
